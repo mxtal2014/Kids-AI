@@ -1088,6 +1088,151 @@
       }
     }
     
+  
+    /* === 私人留言板（回饋與提問）樣式 === */
+    .message-board-card {
+      margin-top: 26px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px 26px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+    .mb-title {
+      margin: 0 0 8px;
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mb-subtitle {
+      margin: 0 0 20px;
+      font-size: 0.96rem;
+      color: #475569;
+      line-height: 1.6;
+    }
+    .mb-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .mb-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .mb-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mb-field label {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .mb-req {
+      color: #dc2626;
+      margin-left: 2px;
+    }
+    .mb-field input,
+    .mb-field textarea {
+      font-family: inherit;
+      font-size: 0.98rem;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .mb-field input:focus,
+    .mb-field textarea:focus {
+      border-color: #4f46e5;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    .mb-field textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+    .mb-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .mb-status {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-right: auto;
+      display: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+    .mb-status.show {
+      display: inline-block;
+    }
+    .mb-status.success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .mb-status.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    .mb-submit-btn {
+      background: linear-gradient(135deg, #4f46e5, #4338ca);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 26px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+      transition: transform 0.12s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    }
+    .mb-submit-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .mb-submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    @media (max-width: 640px) {
+      .mb-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .message-board-card {
+        padding: 20px 16px;
+      }
+      .mb-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .mb-submit-btn {
+        justify-content: center;
+      }
+    }
+    @media print {
+      .message-board-card {
+        display: none !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1225,6 +1370,37 @@
     </section>
 
     <!-- 頁尾 -->
+    
+    <!-- 私人留言板（回饋與提問） -->
+    <section class="message-board-card" id="messageBoardSection" aria-label="私人留言板">
+      <h2 class="mb-title">✉️ 私人留言板（回饋與提問）</h2>
+      <p class="mb-subtitle">內容僅傳送至管理員 Google Sheet（不會公開顯示在網頁上），如需回覆通知請填寫正確信箱。</p>
+      <form class="mb-form" id="privateMessageForm">
+        <div class="mb-row-2">
+          <div class="mb-field">
+            <label for="mbName">您的稱呼<span class="mb-req">*</span></label>
+            <input type="text" id="mbName" name="Name" placeholder="例如：小明的媽媽 / 王老師" required />
+          </div>
+          <div class="mb-field">
+            <label for="mbEmail">您的電子郵件（用於接收回覆通知）<span class="mb-req">*</span></label>
+            <input type="email" id="mbEmail" name="Email" placeholder="name@example.com" required />
+          </div>
+        </div>
+        <div class="mb-field">
+          <label for="mbTopic">主題 / 相關章節<span class="mb-req">*</span></label>
+          <input type="text" id="mbTopic" name="Topic" placeholder="例如：模組 1 隱私設定 / S05 題目解析建議" required />
+        </div>
+        <div class="mb-field">
+          <label for="mbMessage">私人訊息內容<span class="mb-req">*</span></label>
+          <textarea id="mbMessage" name="Message" placeholder="請輸入您的問題、建議或共學心得..." required></textarea>
+        </div>
+        <div class="mb-actions">
+          <span class="mb-status" id="mbStatus" role="status" aria-live="polite"></span>
+          <button type="submit" class="mb-submit-btn" id="mbSubmitBtn">📩 送出私人留言</button>
+        </div>
+      </form>
+    </section>
+
     <footer class="page-footer">
       <div class="footer-note">💡 單檔離線運作、無需外部網路；建議每次練習後與家人討論最有感的一題。</div>
       <div class="footer-actions">
@@ -2662,6 +2838,75 @@
       count = 1;
     }
     if (el) el.textContent = String(count);
+  })();
+</script>
+
+
+<script>
+  (function () {
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx97Ug9QA8-cu3_Z2GpwQ6_kLRh5MfrhTQ61vLSiVlRC4tqDGvDCydJjS9e6rr1rFL_vw/exec";
+    const form = document.getElementById("privateMessageForm");
+    const statusEl = document.getElementById("mbStatus");
+    const submitBtn = document.getElementById("mbSubmitBtn");
+    if (!form) return;
+
+    function formatTimestamp(d) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function setStatus(type, text) {
+      if (!statusEl) return;
+      statusEl.className = "mb-status show " + type;
+      statusEl.textContent = text;
+    }
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const name = document.getElementById("mbName").value.trim();
+      const email = document.getElementById("mbEmail").value.trim();
+      const topic = document.getElementById("mbTopic").value.trim();
+      const message = document.getElementById("mbMessage").value.trim();
+
+      if (!name || !email || !topic || !message) {
+        setStatus("error", "請填寫所有必填欄位（*）。");
+        return;
+      }
+
+      const payload = {
+        Timestamp: formatTimestamp(new Date()),
+        Name: name,
+        Email: email,
+        Topic: topic,
+        Message: message,
+        Reply: "",
+        Replied: "No",
+        source: document.title
+      };
+
+      const origText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "傳送中...";
+      if (statusEl) statusEl.className = "mb-status";
+
+      try {
+        await fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        form.reset();
+        setStatus("success", "✅ 留言已送出至管理員 Google Sheet，感謝您的回饋！");
+        if (typeof showToast === "function") showToast("📩 私人留言已成功送出！");
+      } catch (err) {
+        setStatus("error", "⚠️ 傳送失敗，請確認網路連線後再試一次。");
+        if (typeof showToast === "function") showToast("留言傳送失敗，請稍後再試");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origText;
+      }
+    });
   })();
 </script>
 
