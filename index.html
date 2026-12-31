@@ -1,0 +1,2652 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>兒童 AI 素養練習題庫</title>
+  <style>
+    :root {
+      --bg-page: #f0f7ff;
+      --bg-card: #ffffff;
+      --bg-soft: #f6faff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --danger-border: #fca5a5;
+      --border: #cbd5e1;
+      --shadow: 0 8px 24px rgba(30, 41, 59, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --m1: #0284c7;
+      --m1-bg: #e0f2fe;
+      --m2: #7c3aed;
+      --m2-bg: #ede9fe;
+      --m3: #059669;
+      --m3-bg: #d1fae5;
+      --m4: #ea580c;
+      --m4-bg: #ffedd5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f7ff 35%, #f8fafc 100%);
+      color: var(--text-main);
+      font-size: 18px;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    /* 頂部標題區 + 浮動動畫 */
+    .hero {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #0ea5e9 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.25);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 20px;
+      animation: fadeSlideIn 0.5s ease-out;
+    }
+
+    .hero::after {
+      content: "🤖";
+      position: absolute;
+      right: 18px;
+      bottom: 6px;
+      font-size: 84px;
+      opacity: 0.22;
+      pointer-events: none;
+      animation: robotFloat 3.6s ease-in-out infinite;
+    }
+
+    @keyframes robotFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+      line-height: 1.3;
+      letter-spacing: 0.5px;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 1rem;
+      opacity: 0.95;
+      max-width: 680px;
+    }
+
+    /* 互動動畫小劇場區塊 */
+    .animation-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid #cbd5e1;
+      margin-bottom: 20px;
+      animation: fadeSlideIn 0.6s ease-out;
+    }
+
+    .anim-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .anim-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .anim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      background: #f8fafc;
+      border-radius: var(--radius-md);
+      border: 2px solid #dbeafe;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #aiCanvas {
+      display: block;
+      width: 100%;
+      height: 190px;
+    }
+
+    .anim-caption {
+      margin-top: 8px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* 狀態與控制列 */
+    .control-bar {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .stats-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      background: var(--bg-soft);
+      border: 1px solid #dbeafe;
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill strong {
+      color: var(--primary);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      transition: transform 0.12s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 11px 18px;
+      font-size: 0.98rem;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 10px 15px;
+      font-size: 0.94rem;
+      border: 1px solid #bae6fd;
+    }
+
+    .btn-secondary:hover {
+      background: #bae6fd;
+    }
+
+    .btn-save {
+      background: #dcfce7;
+      color: #166534;
+      padding: 10px 15px;
+      font-size: 0.94rem;
+      border: 1px solid #86efac;
+    }
+
+    .btn-save:hover {
+      background: #bbf7d0;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      border-radius: 999px;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: #64748b;
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+
+    /* 進度條 */
+    .progress-wrap {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 題目快速跳轉點 */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .dot-btn {
+      width: 34px;
+      height: 30px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border: 1px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .dot-btn.answered {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border-color: #93c5fd;
+    }
+
+    .dot-btn.correct {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .dot-btn.wrong {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    /* 成績總覽卡片 */
+    .result-banner {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      border: 2px solid #93c5fd;
+      display: none;
+    }
+
+    .result-banner.show {
+      display: block;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(-10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .result-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .score-circle {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    }
+
+    .score-circle .score-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-circle .score-label {
+      font-size: 0.9rem;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    .result-info {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .badge-title {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #b45309;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .result-info h2 {
+      margin: 0 0 8px;
+      font-size: 1.4rem;
+    }
+
+    .result-info p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .result-actions {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      user-select: none;
+      background: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .toggle-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--danger);
+      cursor: pointer;
+    }
+
+    /* 題目卡片 */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .q-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      border: 2px solid #e2e8f0;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      animation: fadeSlideIn 0.4s ease both;
+    }
+
+    .q-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(30, 41, 59, 0.11);
+    }
+
+    .q-card.is-correct {
+      border-color: var(--success-border);
+      background: #fbfffd;
+    }
+
+    .q-card.is-wrong {
+      border-color: var(--danger-border);
+      background: #fffbfb;
+    }
+
+    .q-card.hidden-by-filter {
+      display: none;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .q-index-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-num {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .q-id {
+      font-size: 0.85rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .cat-tag {
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .cat-1 { background: var(--m1-bg); color: var(--m1); }
+    .cat-2 { background: var(--m2-bg); color: var(--m2); }
+    .cat-3 { background: var(--m3-bg); color: var(--m3); }
+    .cat-4 { background: var(--m4-bg); color: var(--m4); }
+
+    .status-chip {
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .status-correct {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-wrong {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .q-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 16px;
+      color: #0f172a;
+      line-height: 1.6;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      color: var(--text-main);
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.16s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      transform: translateX(4px);
+    }
+
+    .opt-btn .opt-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .opt-btn.selected {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .opt-btn.selected .opt-letter {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-btn.review-correct {
+      background: var(--success-bg);
+      border-color: #22c55e;
+      color: #14532d;
+    }
+
+    .opt-btn.review-correct .opt-letter {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .opt-btn.review-wrong {
+      background: var(--danger-bg);
+      border-color: #ef4444;
+      color: #7f1d1d;
+    }
+
+    .opt-btn.review-wrong .opt-letter {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    /* 解析框 */
+    .explanation-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      border-left: 5px solid var(--primary);
+      font-size: 0.98rem;
+      line-height: 1.65;
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    .explanation-box.correct {
+      background: #f0fdf4;
+      border-left-color: #16a34a;
+    }
+
+    .explanation-box.wrong {
+      background: #fef2f2;
+      border-left-color: #dc2626;
+    }
+
+    .exp-row {
+      margin-bottom: 6px;
+    }
+
+    .exp-tip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: #92400e;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    /* 底部提交列 */
+    .submit-footer {
+      margin-top: 26px;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .submit-hint {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .btn-submit-lg {
+      background: linear-gradient(135deg, #16a34a, #059669);
+      color: #fff;
+      padding: 14px 28px;
+      font-size: 1.1rem;
+      border-radius: var(--radius-md);
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.28);
+    }
+
+    .btn-submit-lg:hover {
+      background: linear-gradient(135deg, #15803d, #047857);
+    }
+
+    .page-footer {
+      margin-top: 32px;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 友善提示訊息框（取代 alert/confirm） */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      text-align: center;
+      animation: popIn 0.25s ease;
+    }
+
+    .modal-box h3 {
+      margin: 0 0 10px;
+      font-size: 1.3rem;
+      color: #0f172a;
+    }
+
+    .modal-box p {
+      margin: 0 0 20px;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 慶祝彩帶 Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 150;
+    }
+
+    @media (max-width: 640px) {
+      body { font-size: 17px; }
+      .hero h1 { font-size: 1.4rem; }
+      .q-card { padding: 18px 16px; }
+      .opt-btn { padding: 12px; font-size: 0.98rem; }
+      .submit-footer { flex-direction: column; align-items: stretch; text-align: center; }
+    }
+  
+    /* === 統一格式覆寫（依 image 1 / image 2） === */
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+    }
+    .hero {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #0ea5e9 100%) !important;
+    }
+    .hero::after {
+      content: "🤖" !important;
+    }
+    .control-bar {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 12px !important;
+      padding: 14px 18px !important;
+    }
+    .control-bar .stats-group {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 10px !important;
+      align-items: center !important;
+    }
+    .control-bar .stat-pill {
+      background: #f0f7ff !important;
+      border: 1px solid #dbeafe !important;
+      border-radius: 999px !important;
+      padding: 7px 15px !important;
+      font-size: 0.95rem !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+    }
+    .control-bar .stat-pill strong {
+      color: #2563eb !important;
+    }
+    .control-bar .btn-group {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 10px !important;
+      align-items: center !important;
+    }
+    .control-bar .btn-save,
+    .control-bar #btnSaveJsonTop,
+    .control-bar #btnSaveBar,
+    .control-bar #btnExportJson {
+      background: #dcfce7 !important;
+      color: #166534 !important;
+      border: 1.5px solid #86efac !important;
+      border-radius: 12px !important;
+      padding: 10px 16px !important;
+      font-size: 0.95rem !important;
+      font-weight: 800 !important;
+      box-shadow: none !important;
+    }
+    .control-bar .btn-secondary,
+    .control-bar #btnRefreshQuiz {
+      background: #e0f2fe !important;
+      color: #0369a1 !important;
+      border: 1.5px solid #bae6fd !important;
+      border-radius: 12px !important;
+      padding: 10px 16px !important;
+      font-size: 0.95rem !important;
+      font-weight: 800 !important;
+      box-shadow: none !important;
+    }
+    .page-footer {
+      margin-top: 28px !important;
+      padding: 18px 20px !important;
+      background: #ffffff !important;
+      border-radius: 18px !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05) !important;
+      text-align: center !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 14px !important;
+    }
+    .page-footer .footer-note {
+      color: #334155 !important;
+      font-size: 0.98rem !important;
+      font-weight: 600 !important;
+    }
+    .page-footer .footer-actions {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+      gap: 12px !important;
+    }
+    .page-footer .footer-btn {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1.5px solid #cbd5e1 !important;
+      border-radius: 12px !important;
+      padding: 10px 20px !important;
+      font-size: 0.96rem !important;
+      font-weight: 800 !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+    }
+    .page-footer .footer-btn:hover {
+      background: #f8fafc !important;
+      border-color: #94a3b8 !important;
+    }
+    
+  
+    /* === 題型選擇與學生資料欄 + PDF 列印樣式 === */
+    .student-exam-bar {
+      background: #ffffff;
+      border: 2px solid #93c5fd;
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .exam-bar-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .exam-bar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-field label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .form-field input,
+    .form-field select {
+      font-family: inherit;
+      font-size: 0.98rem;
+      padding: 9px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .form-field input:focus,
+    .form-field select:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+    }
+    .btn-pdf {
+      background: linear-gradient(135deg, #dc2626, #ea580c) !important;
+      color: #ffffff !important;
+      padding: 10px 18px !important;
+      font-size: 0.96rem !important;
+      border-radius: 12px !important;
+      font-weight: 800 !important;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22) !important;
+    }
+    .btn-pdf:hover {
+      filter: brightness(1.06);
+    }
+    .pdf-student-header {
+      display: none;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        font-size: 12pt !important;
+        line-height: 1.45 !important;
+      }
+      .hero .btn-group,
+      .control-bar,
+      .progress-wrap,
+      .guide-grid,
+      .animation-card,
+      .student-exam-bar,
+      .result-actions,
+      .submit-footer,
+      .page-footer,
+      .modal-overlay,
+      .toast,
+      #confettiCanvas,
+      .media-stage .film-controls,
+      .media-stage .anim-controls,
+      .media-stage .film-scrubber {
+        display: none !important;
+      }
+      .pdf-student-header {
+        display: block !important;
+      }
+      .hero {
+        box-shadow: none !important;
+        padding: 16px 20px !important;
+        margin-bottom: 12px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .result-banner.show {
+        display: block !important;
+        box-shadow: none !important;
+        border: 2px solid #2563eb !important;
+        page-break-inside: avoid;
+      }
+      .q-card {
+        display: block !important;
+        box-shadow: none !important;
+        border: 1.5px solid #94a3b8 !important;
+        padding: 12px 16px !important;
+        margin-bottom: 12px !important;
+        page-break-inside: avoid;
+      }
+      .q-card.hidden-by-filter {
+        display: block !important;
+      }
+      .explanation-box {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+    
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="container">
+    <!-- 頂部標題區 -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>兒童 AI 素養練習題庫</h1>
+          <p>共 100 題四大模組完整題庫！每次開啟或「重新整理網頁」都會自動抽出全新 10 題，陪你成為聰明、會查證的 AI 小偵探。2026.12 by wu.lc</p>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn-ghost" id="btnFontToggle" title="切換大字體模式">🔤 字體：標準</button>
+          <button type="button" class="btn-ghost" id="btnSoundToggle" title="切換作答與交卷音效">🔇 音效：靜音</button>
+          <button type="button" class="btn-ghost" id="btnResetTop" title="清除已做過的題目紀錄">🗑️ 重置紀錄</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 互動式 AI 素養動畫小劇場 -->
+    <section class="animation-card" aria-label="AI 素養互動動畫">
+      <div class="anim-header">
+        <div class="anim-title">🎬 AI 思考小劇場：<span id="animSceneLabel">1. 提問 → AI 接龍 → 查證</span></div>
+        <div class="anim-controls">
+          <button type="button" class="btn-secondary" id="btnAnimPrev">◀ 上一幕</button>
+          <button type="button" class="btn-primary" id="btnAnimToggle">⏸ 暫停</button>
+          <button type="button" class="btn-secondary" id="btnAnimNext">下一幕 ▶</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="aiCanvas" width="900" height="190"></canvas>
+      </div>
+      <div class="anim-caption" id="animCaption">💡 AI 不是查標準答案，而是靠機率接龍；記得當小隊長做查證喔！</div>
+    </section>
+
+        <!-- 題型選擇與學生基本資料 -->
+    <section class="student-exam-bar" aria-label="題型選擇與學生資料">
+      <div class="exam-bar-title">
+        <span>📝 測驗設定與學生資料</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#475569;">（送出後自動評分，並自動產生 PDF 成績單供下載）</span>
+      </div>
+      <div class="exam-bar-grid">
+        <div class="form-field">
+          <label for="quizModeSelect">題型選擇</label>
+          <select id="quizModeSelect">
+            <option value="20" selected>1. 20題全部選擇題（平均配分：每題 5 分）</option>
+            <option value="10">2. 10題快速練習（平均配分：每題 10 分）</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="studentGrade">年級班級 <span style="color:#dc2626;">*</span></label>
+          <input type="text" id="studentGrade" placeholder="例如：五年甲班" />
+        </div>
+        <div class="form-field">
+          <label for="studentName">學生姓名 <span style="color:#dc2626;">*</span></label>
+          <input type="text" id="studentName" placeholder="請輸入姓名" />
+        </div>
+      </div>
+    </section>
+
+    <!-- PDF 列印專用抬頭 -->
+    <div class="pdf-student-header" id="pdfStudentHeader"></div>
+
+    <!-- 狀態與換題控制列 -->
+    <section class="control-bar" aria-label="題庫狀態與操作">
+      <div class="stats-group">
+        <span class="stat-pill">📚 題庫進度：<strong id="seenCountText">0</strong> / 100 題</span>
+        <span class="stat-pill">🎯 本回合：第 <strong id="roundRangeText">1～20</strong> 題</span>
+        <span class="stat-pill" id="roundResetBadge" style="display:none; background:#fef3c7; border-color:#fcd34d; color:#92400e;">✨ 已完成一輪，已重置題池！</span>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn-save" id="btnSaveBar">💾 儲存學習紀錄 (JSON)</button>
+        <button type="button" class="btn-pdf js-download-pdf" id="btnPdfBar">📄 下載 PDF 成績單</button>
+        <button type="button" class="btn-secondary" id="btnRefreshQuiz">🔄 重新出題</button>
+      </div>
+    </section>
+
+    <!-- 作答進度條 -->
+    <section class="progress-wrap" aria-label="作答進度">
+      <div class="progress-header">
+        <span id="progressText">已完成作答：0 / 20 題</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="quick-nav" id="quickNav" aria-label="題目快速跳轉"></div>
+    </section>
+
+    <!-- 成績總覽（交卷後顯示） -->
+    <section class="result-banner" id="resultBanner" aria-live="polite">
+      <div class="result-grid">
+        <div class="score-circle">
+          <span class="score-num" id="finalScoreNum">0</span>
+          <span class="score-label" id="finalCorrectText">答對 0 題</span>
+        </div>
+        <div class="result-info">
+          <span class="badge-title" id="resultBadge">AI 探險家</span>
+          <h2 id="resultHeadline">很棒的挑戰！</h2>
+          <p id="resultComment">來看看每題的詳細解析，把容易混淆的地方徹底弄懂吧！</p>
+        </div>
+      </div>
+      <div class="result-actions">
+        <label class="toggle-label">
+          <input type="checkbox" id="filterWrongToggle" />
+          <span>只顯示答錯 / 未答的題目（<span id="wrongCountNum">0</span> 題）</span>
+        </label>
+        <div class="btn-group">
+          <button type="button" class="btn-save" id="btnSaveJsonResult">
+            💾 儲存本回合學習紀錄 (JSON)
+          </button>
+          <button type="button" class="btn-pdf" id="btnDownloadPdf">📄 下載 PDF 成績單</button>
+          <button type="button" class="btn-pdf js-download-pdf" id="btnPdfResult">📄 下載 PDF 成績單</button>
+          <button type="button" class="btn-primary" id="btnRetryNext">
+            🚀 再挑戰一次
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 題目清單區 -->
+    <main class="quiz-list" id="quizList"></main>
+
+    <!-- 底部交卷按鈕區 -->
+    <section class="submit-footer" id="submitFooter">
+      <div class="submit-hint" id="submitHint">
+        作答完所有題目後，點擊右側按鈕即可自動評分並下載 PDF 成績單與完整解析！
+      </div>
+      <button type="button" class="btn-submit-lg" id="btnSubmit">
+        ✅ 提交並查看成績
+      </button>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="page-footer">
+      <div class="footer-note">💡 單檔離線運作、無需外部網路；建議每次練習後與家人討論最有感的一題。</div>
+      <div class="footer-actions">
+        <button type="button" class="footer-btn" id="btnExportJson">📥 匯出學習紀錄 (JSON)</button>
+        <button type="button" class="footer-btn footer-btn-pdf js-download-pdf" id="btnPdfFooter">📄 下載 PDF 成績單</button>
+        <button type="button" class="footer-btn" id="btnResetBottom">🗑️ 重置學習紀錄</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 友善確認彈窗 -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 id="modalTitle">提醒</h3>
+      <p id="modalMessage">訊息內容</p>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**
+     * =========================================================
+     * 兒童 AI 素養完整 100 題題庫
+     * =========================================================
+     */
+    const QUESTION_BANK = [
+      // ============== 模組一：AI 原理與幻覺查核 (1~25) ==============
+      { id: 1, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "像 Gemini 這樣的大型語言模型，在回答問題時最核心的工作原理是什麼？", options: ["像背誦課本一樣，只從硬碟裡複製貼上標準答案", "根據讀過的大量文字與上下文，預測下一個最適合接上去的詞彙", "派出一群真人在電腦背後立刻打字回覆", "直接用眼睛觀察現實世界發生的一切"], answer: 1, explanation: "大型語言模型（LLM）不是查表機，也不是真人，它是透過統計機率預測「下一個最合理的詞彙」來接龍生成句子。其他選項：它並非單純複製貼上，背後也沒有真人在打字，更沒有真實感官。", tip: "把 AI 想像成一位讀過很多書、很會接話的「語言小精靈」，但接得順不代表一定正確！" },
+      { id: 2, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "什麼叫做 AI 的「幻覺（Hallucination）」？", options: ["電腦螢幕突然閃爍或當機", "AI 用非常自信的語氣，編造出聽起來很像真的但其實錯誤的資訊", "AI 拒絕回答任何問題", "AI 的聲音變得像機器人一樣"], answer: 1, explanation: "「AI 幻覺」是指模型因為靠機率接龍，有時會拼湊出不存在的書名、錯誤年份或假數據，而且語氣還十分篤定。螢幕閃爍是硬體問題，拒絕回答或語音變聲都不是幻覺。", tip: "AI 講得越像專家，越要記得打開你的「懷疑小雷達」！" },
+      { id: 3, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "你在寫社會報告時，AI 寫出一個課本裡沒教過的「古蹟建造年份」。最適合的第一步是什麼？", options: ["直接抄進報告，因為 AI 讀的書比我多", "去查課本、博物館網站或百科全書等可信來源做核對", "只問 AI 一次「你確定嗎？」就相信它", "把年份隨便改成自己喜歡的數字"], answer: 1, explanation: "查證事實必須回到一手或權威來源（課本、官方機構網站、圖書館書籍）。只追問 AI「你確定嗎？」它有時會繼續編造更像真的理由；直接抄或亂改都會讓報告失真。", tip: "查核鐵律：重要事實一定要找「第二個獨立可信的來源」對照。" },
+      { id: 4, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "當 AI 幫你解一題國小分數應用題時，為什麼還是需要自己驗算？", options: ["因為語言模型有時會在步驟、假設或單位換算上出錯", "因為老師不喜歡我們使用電腦", "因為驗算可以讓網路速度變快", "因為 AI 永遠算錯所有的加法"], answer: 0, explanation: "語言模型擅長處理文字，但在多步驟邏輯、分數約分或單位換算（例如公尺與公分）上偶爾會粗心。AI 不是永遠算錯，而是「不能保證每次都對」，所以一定要驗算。", tip: "把 AI 給的算式當成同學的草稿，自己重新檢查一遍最保險。" },
+      { id: 5, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "AI 說：「1 平方公里等於 10 公頃。」小華應該怎麼用「已知事實」來驗證？", options: ["看 AI 有沒有加上驚嘆號", "自己換算：1 平方公里 = 1000m × 1000m = 1,000,000 平方公尺，除以 1 公頃 (10,000) 等於 100 公頃", "問旁邊沒學過公頃的弟弟", "因為字數很短，所以一定正確"], answer: 1, explanation: "正確換算為 1 平方公里 = 100 公頃，AI 少了一個 0！用基本定義與具體數值重新計算（反向驗證），就能立刻抓出 AI 的錯誤。", tip: "遇到單位換算，寫出「1 公尺 = 100 公分」這類基本定義再重算一次，錯誤無所遁形。" },
+      { id: 6, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "小呆請 AI 推薦「3 本適合國小生看的台灣恐龍繪本」，AI 列出了 3 個書名和作者。下一步最聰明的做法是？", options: ["直接把書名寫進暑假閱讀清單交給老師", "上圖書館或書店網站搜尋這些書名與作者，確認真的存在", "請 AI 再幫這些書打 5 顆星", "把書名背起來參加比賽"], answer: 1, explanation: "語言模型很常「憑感覺拼出」聽起來超像真的書名、論文或作者。實際上圖書館或書店網站搜尋，才能確認書籍是否真的存在。", tip: "書名、網址、人名與年份，是 AI 最容易「無中生有」的四大高風險區！" },
+      { id: 7, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "小明發現同一個問題問 AI 兩次，兩次的回答不太一樣。這是為什麼？", options: ["電腦中毒了", "AI 是用機率挑選詞彙，每次生成的用詞與路徑本來就可能不同", "AI 故意在生小明的氣", "網路線插反了"], answer: 1, explanation: "生成式 AI 在挑選下一個詞時帶有隨機性與機率分布，所以同一個問題問兩次可能會得到不同說法或切入角度。這不是故障，而是它的運作特性。", tip: "正因為每次答案可能不同，多問幾次並比較差異，也是好用的檢查方式喔。" },
+      { id: 8, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "什麼是檢驗 AI 推論是否正確的「反向驗證」？", options: ["把螢幕倒過來看答案", "把 AI 算出來的答案代回原題目，或舉一個簡單例子測試它對不對", "把題目從最後一個字倒著唸給 AI 聽", "請 AI 把句子改寫成反義詞"], answer: 1, explanation: "反向驗證就是「驗算與特例測試」：例如 AI 解出 x = 5，就把它代回題目看條件是否符合，這能有效找出計算或邏輯漏洞。", tip: "數學題最愛反向驗證：把答案塞回題目裡，看看合不合理！" },
+      { id: 9, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "如果 AI 回答：「根據 2099 年的新聞報導……」你立刻可以判斷什麼？", options: ["AI 真的能坐時光機去未來", "這是明顯的錯誤或虛構內容，因為現在根本還沒到 2099 年", "一定是新聞記者寫錯日期", "AI 正在幫我預言考題"], answer: 1, explanation: "AI 沒有預知未來的能力，出現未來年份的新聞報導必然是虛構或幻覺。運用基本常識檢查時間點，是最快的防錯方式。", tip: "用你的「生活常識」當第一道濾網，很多離譜錯誤一眼就能識破！" },
+      { id: 10, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "為什麼「AI 講話很有禮貌、條理分明」不能當作它說對了的證據？", options: ["因為有禮貌的句子通常很長", "因為流暢與禮貌是語言技巧，和事實正不正確是兩回事", "因為 AI 不會寫錯別字", "因為電腦不能有禮貌"], answer: 1, explanation: "語言模型非常擅長把句子寫得優雅、有條理又充滿說服力，但「寫得漂亮」不等於「內容為真」。查核時要看證據，不要被語氣迷惑。", tip: "記得把「語氣很有自信」和「內容有證據」分開來看！" },
+      { id: 11, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "如果你把一個「不存在的成語」拿去問 AI 它代表什麼意思，AI 可能會怎麼做？", options: ["立刻發出警報聲並關機", "有可能真的「編」出一個聽起來很有道理的解釋與典故", "自動幫你買一本成語辭典", "永遠保持空白不回覆"], answer: 1, explanation: "因為 AI 的訓練目標是「順著你的問題回答」，面對假題目或假成語時，它有時會配合你編造出假典故。查詢成語最好用教育部成語典核對。", tip: "想測試 AI 會不會瞎掰？丟一個自己發明的詞給它看看（記得要查證別當真）！" },
+      { id: 12, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "下列哪一個網站或資料來源，最適合用來查核 AI 提到的「台灣氣象與颱風資訊」？", options: ["中央氣象署官方網站", "同學在遊戲聊天室說的話", "不知名論壇上的匿名貼文", "AI 自己猜測的明天心情"], answer: 0, explanation: "即時且攸關安全的氣象資料，必須查核官方權威機構（如中央氣象署）。匿名貼文與聊天室容易傳播過時或錯誤訊息。", tip: "查核找官方：氣象看氣象署、字詞看辭典、歷史看課本或博物館。" },
+      { id: 13, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "語言模型的「訓練資料」通常有時間限制，這代表什麼？", options: ["它完全無法回答以前的歷史", "如果沒有連網搜尋功能，它可能不知道昨晚剛發生的最新消息", "它只在週末才能使用", "它的螢幕每天都會變暗"], answer: 1, explanation: "沒有即時搜尋工具時，模型只知道訓練截止日期以前的知識，對「昨天剛比賽的結果」或「今天的新聞」可能會猜錯或說不知道。", tip: "問最新發生的事情時，要先確認 AI 有沒有連網搜尋並附上可靠來源！" },
+      { id: 14, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "小宇問 AI：「為什麼企鵝可以飛到北極？」，結果 AI 順著問題編了一段故事。這是什麼現象？", options: ["企鵝真的學會飛了", "AI 被問題裡錯誤的前提誤導，產生順著錯題接龍的現象", "這是科學家最新發現的秘密", "電腦電池快沒電了"], answer: 1, explanation: "企鵝不會飛，而且主要住在南半球！當提問本身包含錯誤假設時，AI 有時會被「帶偏」而順著編答案。", tip: "提問前先檢查自己的問題有沒有藏著錯誤假設！" },
+      { id: 15, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "查核一個科學知識時，下列哪種做法最「不」可靠？", options: ["對照自然科學課本的說明", "查看科教館或大學的科普文章", "問 AI 三次，只要它三次都說一樣就絕對是真的", "在老師指導下做簡單實驗驗證"], answer: 2, explanation: "同一個模型重複犯同一個錯（例如訓練資料裡本來就有的迷思）是非常常見的，重複問同一個 AI 不能取代獨立的權威查證。", tip: "問同一個 AI 三次不算「三個來源」，要找不同且可信的資料核對！" },
+      { id: 16, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "當 AI 給你一個「看似專業的網址」當作資料來源時，正確的做法是？", options: ["不點開直接把網址貼進報告參考資料", "實際確認網址能不能連上，且內容真的有寫到那件事", "只要網址有 .com 就一定是真的", "把網址改成自己的名字"], answer: 1, explanation: "AI 有時會拼湊出打不開的假網址，或網址雖然能開但裡面根本沒寫那個數據。一定要實際確認內容才引用。", tip: "沒有親眼點開讀過的網址，千萬不要放進報告的參考資料裡！" },
+      { id: 17, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "如果 AI 在計算「一個班級 28 人，每 6 人一組，最少需要幾組？」時回答 4 組，錯在哪裡？", options: ["28 除以 6 等於 4 餘 4，剩下的 4 人也需要 1 組，所以應該是 5 組", "28 除以 6 應該等於 10 組", "因為人數不能除以 6", "AI 其實沒有錯，剩下 4 人不用分組"], answer: 0, explanation: "這是典型「邊界條件與生活情境」錯誤！數學上商是 4、餘數 4，但在真實班級裡每個人都要分到組，所以必須進位成 5 組。", tip: "應用題算出答案後，一定要想一想「現實生活裡這樣合理嗎？」" },
+      { id: 18, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "為什麼 AI 數「一段長句子裡有幾個『的』字」偶爾會數錯？", options: ["因為它看不懂中文", "因為 AI 把文字切成一塊塊的「詞元（Token）」處理，而不是一個一個字元像手指指著數", "因為螢幕亮度不夠", "因為『的』字是隱形的"], answer: 1, explanation: "大型語言模型是透過詞元（Token）來理解與預測文字，所以對於逐字計數或精確字數統計有時會失誤，需要人類自己確認。", tip: "需要精確數「幾個字」或「幾個字母」時，自己動手數或用文書軟體統計最準！" },
+      { id: 19, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "把 AI 的回覆比喻成什麼，最能幫助國小生建立正確的「心智模型」？", options: ["永遠不會犯錯的完美計算機", "需要我們監督與查核的「實習小助教」", "會讀心術的魔法水晶球", "專門幫我們寫功課的隱形人"], answer: 1, explanation: "把 AI 當作「實習小助教」，代表它可以幫忙整理、發想與舉例，但我們自己才是最後把關的「小隊長」，必須檢查它的工作成果。", tip: "記住你是隊長，AI 只是隊員，最後簽名負責的人是你自己！" },
+      { id: 20, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "下列哪一個行為，最容易幫 AI 抓出它剛才的邏輯漏洞？", options: ["一直稱讚它好聰明", "請它把推理步驟一步一步列出來，再逐行檢查", "把字體調到最小", "只看最後一句結論"], answer: 1, explanation: "只看結論很難發現錯誤；要求 AI 逐步列出推理過程，我們才能清楚看到它是在哪一步假設錯、抄錯或算錯。", tip: "對 AI 說「請一步一步說明理由」，就像請同學把計算過程寫出來一樣好用！" },
+      { id: 21, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "小華問 AI：「哪一種水果對全世界所有人都最健康？」AI 卻只推薦蘋果。這反映了什麼限制？", options: ["蘋果是唯一有水分的水果", "AI 回答太單一，忽略了每個人體質、過敏與均衡飲食的差異", "AI 是蘋果公司做的", "其他水果都沒有營養"], answer: 1, explanation: "現實中沒有「對所有人都最好」的單一水果，有人可能對某種水果過敏，健康關鍵在於均衡飲食。面對簡化答案時要有批判思考。", tip: "當 AI 給出「唯一最好」的答案時，可以追問：「有沒有例外情況或不同觀點？」" },
+      { id: 22, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "「AI 讀了非常多網路文章」這個事實，代表我們還要注意什麼？", options: ["網路文章有可能包含過時資訊或偏見，AI 也可能學起來", "網路文章 100% 都是科學家寫的", "AI 讀越多就越不可能出錯", "AI 只會讀學校的課本"], answer: 0, explanation: "模型的知識反映人類網路文字的樣貌，若資料中含有刻板印象、錯誤觀念或過時做法，模型也可能跟著重現。", tip: "資料品質決定回答品質，所以查證與保持客觀判斷很重要。" },
+      { id: 23, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "你想檢查 AI 寫的「台灣最高峰介紹」有沒有錯，下列哪一組查核行動最完整？", options: ["只看標題很帥氣就結束", "對照課本與國家公園官網，核對山名與海拔高度數字是否一致", "問隔壁班同學覺得高度多少", "叫 AI 用英文再寫一遍就不用查"], answer: 1, explanation: "玉山主峰海拔 3,952 公尺，核對課本或國家公園官網能確認名稱與精確數字，換成英文翻譯並不會修正錯誤事實。", tip: "數字一旦牽涉高度、距離、人口或年代，核對官方數據最安心！" },
+      { id: 24, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "當你用「反例」測試 AI 說的「所有鳥類都會飛」時，可以舉哪一個例子？", options: ["麻雀", "老鷹", "鴕鳥或企鵝", "白鷺鷥"], answer: 2, explanation: "只要能找到一個「是鳥類但不會飛」的反例（例如鴕鳥、企鵝），就能推翻「所有鳥類都會飛」這個太過絕對的說法。", tip: "學會找「反例」，是變成邏輯小高手的超強技能！" },
+      { id: 25, category: "AI 原理與幻覺查核", catClass: "cat-1", question: "AI 之所以稱為「生成式 AI（Generative AI）」，主要是因為它能做什麼？", options: ["能自己生成新的文字、圖片、音樂或程式碼內容", "能自己發電供給電腦使用", "只能把檔案刪除", "只能幫電腦掃毒"], answer: 0, explanation: "「生成式」指的是它能根據學到的模式，創造出以前沒出現過的全新文字段落、圖像或語音，而不只是分類或搜尋既有檔案。", tip: "因為它會「生成」，所以既能激發創意，也可能會「編造」，要聰明使用喔！" },
+
+      // ============== 模組二：提示詞設計與控管 (26~50) ==============
+      { id: 26, category: "提示詞設計與控管", catClass: "cat-2", question: "什麼叫做跟 AI 說話時的「提示詞（Prompt）」？", options: ["電腦當機時跳出的藍色警告畫面", "我們輸入給 AI 的問題、指令、背景與要求", "AI 自己內建的密碼", "滑鼠右鍵的選單"], answer: 1, explanation: "提示詞就是你對 AI 下達的「任務說明書」。說得越清楚，AI 越容易理解你真正需要的幫助。", tip: "好的提示詞就像清楚的地圖，能帶 AI 走到你想要的方向！" },
+      { id: 27, category: "提示詞設計與控管", catClass: "cat-2", question: "寫提示詞時，包含「角色、背景、任務、限制、輸出格式」這幾個元素，最大的好處是什麼？", options: ["可以讓電腦省電一半", "減少 AI 胡亂猜測的空間，讓回答更貼近需求且容易檢查", "能讓 AI 永遠不用連網", "可以自動幫我們繳交學校作業"], answer: 1, explanation: "明確的結構能縮小模型猜測範圍，避免它寫得太長、太難或偏題，也讓孩子更容易檢驗回答是否達標。", tip: "小公式：你是【角色】，對象是【誰】，請幫我【任務】，限制【字數/條件】，用【格式】輸出。" },
+      { id: 28, category: "提示詞設計與控管", catClass: "cat-2", question: "如果想讓 AI 幫忙學會解分數應用題，而不是直接抄答案，哪一種提示詞最棒？", options: ["「直接給我這題的答案就好，不要廢話」", "「不要直接給答案，先問我題目已知什麼，等我回答再給一個小提示」", "「幫我編一個藉口說我忘記寫數學」", "「把題目翻譯成火星文」"], answer: 1, explanation: "這是「蘇格拉底式引導」提問！讓 AI 扮演提示你的教練，你才能真正動腦學會解題方法。", tip: "把「給我答案」改成「先給我一個提示」，學習效果會翻倍！" },
+      { id: 29, category: "提示詞設計與控管", catClass: "cat-2", question: "小涵想請 AI 解釋「光合作用」，她覺得 AI 講得太難懂了。哪一句提示詞最能改善？", options: ["「講得更深奧一點」", "「請用國小四年級聽得懂的話，並用『廚房做飯』來比喻，不超過 120 字」", "「只給我看英文大學論文」", "「隨便講」"], answer: 1, explanation: "指定「對象年級（國小四年級）」、「生活比喻（廚房做飯）」與「字數上限（120 字）」，AI 就會把艱深名詞轉化得超好懂。", tip: "聽不懂 AI 說的話時，只要加上「請用生活例子比喻給小學生聽」！" },
+      { id: 30, category: "提示詞設計與控管", catClass: "cat-2", question: "如果你和 AI 聊了很久，發現它被前面講的「海盜故事」影響，導致後來回答歷史問題語氣也很鬧。最乾脆的修正方法是？", options: ["對電腦大喊安靜", "開一個「新對話」，只帶入目前確認的事實與最新問題", "把電腦重開機十次", "繼續跟海盜聊下去"], answer: 1, explanation: "這叫避免「上下文汙染」。對話串越長，前面的角色設定與語氣就越會干擾後面的嚴肅問題；開新對話是最乾淨的重置方式。", tip: "換一個全新主題時，記得順手按「新對話」，讓 AI 專心不串戲！" },
+      { id: 31, category: "提示詞設計與控管", catClass: "cat-2", question: "比較下面兩句提示詞，哪一句更容易得到適合簡報的重點？", options: ["「講一下鯨魚」", "「請用 3 點條列介紹藍鯨的體型、食物與遷徙，每點不超過 20 字」", "「鯨魚很可愛對吧？」", "「給我很多很多關於海洋的東西」"], answer: 1, explanation: "指定了「條列數量（3 點）」、「主題面向（體型/食物/遷徙）」與「每點字數上限（20 字）」，得到的輸出就能直接方便整理成簡報。", tip: "說出「要幾點、每點幾個字」，AI 就不會給你一大坨看不完的文字牆。" },
+      { id: 32, category: "提示詞設計與控管", catClass: "cat-2", question: "你想把一篇科普短文整理給低年級弟弟看，也想整理成表格給科展組員看。這時提示詞應該怎麼做？", options: ["兩種需求分開寫清楚「目標讀者」與「輸出格式」", "只寫「幫我整理一下」四個字", "不要給 AI 看科普短文，叫它自己亂編", "請 AI 用一樣的語氣寫成 2000 字"], answer: 0, explanation: "同一份資料給不同人看，重點與語氣完全不同。清楚指定「給低年級的 3 句話」與「給組員的 5 點表格」，能讓產出精準實用。", tip: "先想清楚「這段文字是給誰看的？」，AI 才知道該怎麼調整語氣。" },
+      { id: 33, category: "提示詞設計與控管", catClass: "cat-2", question: "在寫提示詞時加上「若文章中沒有提到，請回答『原文未明』，不要自行猜測」，主要目的是什麼？", options: ["讓 AI 看起來很懶惰", "限制 AI 不要亂發揮，提高摘要忠於原文的程度", "把電腦字體變大", "讓 AI 變成翻譯機"], answer: 1, explanation: "這是非常實用的「防幻覺限制語」！它能明確允許 AI 說「不知道」，減少為了討好人類而硬編答案的情況。", tip: "給 AI 一條退路：「不知道就說不知道」，它反而會更誠實可靠！" },
+      { id: 34, category: "提示詞設計與控管", catClass: "cat-2", question: "小傑想把「忘記帶雨傘被淋成落湯雞」改寫成「氣象主播播報」。這是在練習提示詞的哪一項能力？", options: ["角色與語氣控制", "電腦硬體維修", "密碼加密技術", "網頁排版美化"], answer: 0, explanation: "透過指定「氣象主播」這個角色，AI 會自動切換成專業播報語氣與用語。這是練習控制輸出風格的好方法。", tip: "同一件事換個角色講（主播、偵探、日記），會變得超級有趣！" },
+      { id: 35, category: "提示詞設計與控管", catClass: "cat-2", question: "小安已經自己寫好一篇 200 字作文草稿，想請 AI 幫忙進步，哪一句提示詞最符合「自己思考為主」？", options: ["「把我的草稿刪掉，重寫一篇滿分的」", "「請幫我找出這段文字的 2 個錯別字與 1 個可以寫得更生動的地方，不要幫我重寫整篇」", "「幫我直接加上 500 字湊數」", "「幫我簽上我的名字」"], answer: 1, explanation: "先自己寫草稿，再請 AI 當「作文小編輯」提供具體修改建議，而不是整篇代寫，既保留原創性又能真正提升寫作力。", tip: "先有「自己的版本」，再叫 AI 當編輯給建議，你會進步得最快！" },
+      { id: 36, category: "提示詞設計與控管", catClass: "cat-2", question: "為什麼在提示詞中明確寫出「請用表格呈現：欄位包含名稱、特色、注意事項」很有幫助？", options: ["因為表格會自動把錯誤變正確", "因為指定輸出格式可以讓複雜資訊一目了然、方便比較", "因為表格不能包含數字", "因為 AI 看不懂條列式"], answer: 1, explanation: "表格非常適合用來比較多個項目（例如不同景點、動物或實驗組別），清楚指定欄位名稱也能確保 AI 不漏掉關鍵資訊。", tip: "需要比較 2 種以上的事物時，叫 AI 「做成比較表格」超級清楚！" },
+      { id: 37, category: "提示詞設計與控管", catClass: "cat-2", question: "小寶發現 AI 第一次回答太簡短，沒有寫出例子。接下來他應該怎麼做？", options: ["直接放棄關掉網頁", "接著追問：「請針對第 2 點補充 2 個日常生活中的例子」", "重新打一模一樣的問題 5 遍", "生氣地罵電腦笨蛋"], answer: 1, explanation: "與語言模型對話是「迭代修改」的過程！第一次不完美很正常，針對不足的地方具體追問，就能讓答案越改越好。", tip: "AI 的第一版回答只是草稿，學會「追問調整」才是真正的高手！" },
+      { id: 38, category: "提示詞設計與控管", catClass: "cat-2", question: "在英文作文暖身時，下列哪種提示詞最適合幫助自己打開思路？", options: ["「請幫我寫一篇 150 字英文作文『My Favorite Animal』」", "「請給我 3 個不同的開頭句型，並問我打算用哪個例子來支持」", "「直接翻譯我的中文日記給我抄」", "「請幫我隨便編一篇不會被老師發現的作文」"], answer: 1, explanation: "提供開頭句型與引導問題能幫助孩子跨越「不知道怎麼下筆」的門檻，同時把真正的思考與創作留給自己。", tip: "請 AI 給你「鷹架（句型、架構、問題）」，自己蓋出屬於你的作品！" },
+      { id: 39, category: "提示詞設計與控管", catClass: "cat-2", question: "如果你想讓 AI 用「完全繁體中文與台灣常用詞彙」回答，應該怎麼寫提示詞？", options: ["「隨便你用什麼語言」", "「請全程使用台灣繁體中文與日常用語回答，避免生硬翻譯」", "「只用符號回答」", "「請用全英文寫給我看」"], answer: 1, explanation: "明確指定語言與地區用語，能避免 AI 混用簡體字或不習慣的外來詞彙，讓閱讀起來更順暢。", tip: "只要在指令加上「請用台灣繁體中文」，閱讀體驗就會好很多！" },
+      { id: 40, category: "提示詞設計與控管", catClass: "cat-2", question: "為什麼「不要給 AI 太多互相矛盾的要求」（例如同時要求 10 字以內、又要詳細寫出 5 個歷史故事）很重要？", options: ["因為矛盾的指令會讓 AI 無所適從，容易漏掉重點或胡亂壓縮", "因為電腦會立刻冒煙", "因為字數少就不用花時間想", "因為 AI 喜歡猜謎語"], answer: 0, explanation: "10 個字不可能詳細講完 5 個故事。檢查提示詞是否合理、不自相矛盾，能讓 AI 順利產出高品質的答案。", tip: "按下送出前，自己先讀一遍：「如果老師給我這個要求，我做得到嗎？」" },
+      { id: 41, category: "提示詞設計與控管", catClass: "cat-2", question: "當你希望 AI 把「難懂的數學名詞」跟「具體實例」配對說明時，可以使用哪一種寫法？", options: ["「用『名詞 → 白話解釋 → 生活例子』的格式列出以下 3 個名詞」", "「不要解釋，只列名詞就好」", "「寫成一首沒人聽懂的長詩」", "「只回答是或不是」"], answer: 0, explanation: "給予清楚的「範本結構」能讓 AI 整齊輸出每個名詞的解釋與例子，複習起來特別輕鬆。", tip: "給 AI 一個「小範例」，它馬上就懂你要的排版長什麼樣子！" },
+      { id: 42, category: "提示詞設計與控管", catClass: "cat-2", question: "小明貼了一段自己寫的段落，想檢查有沒有漏掉重點。哪個提示詞最適合？", options: ["「我覺得寫得超好，請誇獎我」", "「請扮演嚴格但友善的老師，指出這段文字最不清楚的 1 個地方並提出問題讓我補充」", "「幫我把這段刪光光」", "「幫我畫一隻恐龍」"], answer: 1, explanation: "如果一直叫 AI 誇獎你，它就只會說好話。要求它扮演友善老師來挑毛病，才能真正幫你進步。", tip: "不怕 AI 挑毛病，越會請它「幫我檢查盲點」，你的作品就越強！" },
+      { id: 43, category: "提示詞設計與控管", catClass: "cat-2", question: "如果你想請 AI 幫你規劃「週末半天的親子腳踏車行程」，漏掉哪一項背景資訊會讓計畫很難用？", options: ["我最喜歡的卡通顏色", "地點範圍、騎車距離／體力、預計出發與結束時間", "我家電視的廠牌", "我上週考了幾分"], answer: 1, explanation: "地點、體力與時間都是執行行程的關鍵限制條件。提供越準確的現實背景，AI 規劃的路線才會真的可行。", tip: "做計畫時，把「時間、地點、對象、限制」這四寶放進提示詞裡！" },
+      { id: 44, category: "提示詞設計與控管", catClass: "cat-2", question: "什麼叫做「負面限制（不要做什麼）」？下列哪一個是好例子？", options: ["「請不要使用太多專有名詞，也不要超過 3 段」", "「我不想寫功課了」", "「你不要再出現在螢幕上」", "「隨便寫，沒有任何限制」"], answer: 0, explanation: "明確告訴 AI「不要做什麼」（例如不要用太難的詞、不要超過 3 段、不要劇透），能有效避免它做出你不想要的回答。", tip: "除了說「我要什麼」，加上一句「不要什麼」也能讓答案更精準！" },
+      { id: 45, category: "提示詞設計與控管", catClass: "cat-2", question: "當你用 AI 練習「英文聽說」或單字發音時，下列哪種要求最有效？", options: ["「請列出 5 個夜市小吃英文單字，並標出音節拆解與哪一個音節要重讀」", "「一次給我 500 個大學單字表」", "「不要給中文意思，也不要拆音節」", "「幫我把所有單字連在一起寫」"], answer: 0, explanation: "透過音節拆解與重音標示，搭配自己朗讀練習，能把語言模型變成超貼心的發音小教練。", tip: "把單字「拆音節」唸出聲，比死背拼字快多了！" },
+      { id: 46, category: "提示詞設計與控管", catClass: "cat-2", question: "小華覺得一個大報告題目（例如：保護海洋）不知道從哪裡開始，最適合用哪句提示詞？", options: ["「請幫我把『保護海洋』這個大主題拆解成 4 個國小生可以研究的小步驟」", "「幫我把整份報告寫好交差」", "「這題太難了不要做」", "「只要寫海洋是藍色的就好」"], answer: 0, explanation: "利用 AI 把大題目「拆解成小步驟」，能降低焦慮感，讓孩子能一步一步靠自己完成專題。", tip: "遇到大怪獸題目，叫 AI 幫你「切成一小塊一小塊」更好打倒！" },
+      { id: 47, category: "提示詞設計與控管", catClass: "cat-2", question: "如果你把一篇文章貼給 AI，忘記加指令就直接按送出，最可能發生什麼事？", options: ["AI 不知道你要它做摘要、翻譯、抓錯字還是出考題，只能用猜的", "文章會自動變成漫畫", "電腦會自動幫你印出來", "AI 一定會完美讀懂你的心聲"], answer: 0, explanation: "AI 沒有讀心術，只丟資料沒有給任務指令，模型只能猜測你的意圖。把資料與指令分開標示最清楚。", tip: "貼文字給 AI 時，記得在最前面寫一句「請幫我把下面文章…」。" },
+      { id: 48, category: "提示詞設計與控管", catClass: "cat-2", question: "在多輪對話裡，你發現 AI 一直記得你上一句說錯的數字，這時該怎麼辦？", options: ["在新的訊息裡明確更正「我更正一下，剛才的數字應該是 36，請用 36 重算」", "假裝沒看見繼續往下算", "把電腦螢幕亮度調暗", "期待 AI 自己忘掉"], answer: 0, explanation: "明確指出更正內容並要求重算，或直接開新對話重貼正確題目，才能確保計算結果不被舊的錯誤資訊影響。", tip: "自己打錯字或給錯數字時，勇敢跟 AI 說「更正一下！」就好了。" },
+      { id: 49, category: "提示詞設計與控管", catClass: "cat-2", question: "如果要 AI 幫你出 3 題「國小五年級自然複習題」，哪一個限制條件最能確保這份題目有用？", options: ["「先不要公佈答案，等我作答後再幫我批改並解釋原因」", "「題目要超級難，讓大家都寫不出來」", "「答案全部都寫在題目旁邊」", "「不要告訴我題目在考什麼單元」"], answer: 0, explanation: "請 AI 先隱藏答案、等你作答再批改解釋，才能把自己變成主動思考的挑戰者，而不是滑手機看答案。", tip: "把 AI 變成你的「隨身出題老師」，先寫再對答案最有感！" },
+      { id: 50, category: "提示詞設計與控管", catClass: "cat-2", question: "在提示詞中加入「請用『第一步驟、第二步驟』的編號方式呈現」，屬於哪一類要求？", options: ["輸出格式要求", "隱私保護設定", "網路連線設定", "硬體效能設定"], answer: 0, explanation: "要求編號、條列、表格或段落，都屬於「輸出格式（Format）」的控管，能讓回答更整齊易讀。", tip: "好的格式能省下你一半整理筆記的時間！" },
+
+      // ============== 模組三：隱私保護、安全與倫理 (51~75) ==============
+      { id: 51, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "下列哪一項資訊「絕對不適合」直接貼進公開的 AI 聊天視窗？", options: ["「幫我解釋什麼是水循環」", "真實姓名、學校班級課表、家庭住址與聯絡電話", "一首課本裡的唐詩", "關於太陽系八大行星的問題"], answer: 1, explanation: "真實姓名、學校、住址、電話等都屬於個人隱私資料（個資），一旦輸入可能被記錄或外洩，必須嚴格保密。", tip: "守護個資口訣：姓名、學校、住址、電話、密碼，通通不貼給 AI！" },
+      { id: 52, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "小華想請 AI 幫忙整理「校外教學分組通知單」的攜帶物品清單，裡面有同學全名與家長電話。貼上前應該先做什麼？", options: ["什麼都不改直接拍照上傳", "進行「去識別化」：移除電話、地址，並把名字改成組員 A、組員 B", "只把自己的名字刪掉，其他同學的電話留著", "請 AI 保證絕對不偷看"], answer: 1, explanation: "「去識別化」就是在貼上文字前，把能辨識出真實人物的資訊移除或用代號替換。不只保護自己，也要保護同學的隱私！", tip: "貼文件前先當「塗黑小衛士」，把個資換成代號（小明→甲同學）！" },
+      { id: 53, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "下列哪一種行為，最適合列進「家庭 AI 使用公約」的紅線（禁止行為）？", options: ["請 AI 把難懂的科學名詞換成生活比喻", "把整份學校作業直接交給 AI 代寫，並當作自己原創繳交", "請 AI 幫忙檢查英文單字拼寫", "和爸媽一起用 AI 查旅遊景點的交通方式"], answer: 1, explanation: "把 AI 產出直接冒充自己的原創作品，違反了學習誠信，也會讓自己失去動腦練習的機會。", tip: "AI 可以是幫你「加油的教練」，但不能當幫你「比賽的代打」！" },
+      { id: 54, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "為什麼不可以把「沒經過同學同意拍的照片」隨便上傳給 AI 修圖或惡搞？", options: ["因為照片太模糊 AI 看不懂", "因為這會侵犯同學的肖像權與隱私，還可能造成嘲笑或傷害", "因為 AI 只喜歡風景照", "因為修圖會讓螢幕變黑"], answer: 1, explanation: "每個人的照片與外貌都屬於隱私，未經同意上傳或惡搞不僅不尊重他人，還可能演變成網路霸凌。", tip: "上傳任何有「人臉」的照片前，先問自己：「對方同意嗎？」" },
+      { id: 55, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "在學校或家裡使用 AI 做報告後，最誠實負責的做法是什麼？", options: ["發誓說自己一個字都沒用過 AI", "誠實標註有用到 AI 協助的地方（例如：用 AI 發想提綱與檢查錯字），定稿由自己完成", "把同學的名字寫在上面", "假裝電腦是自己長出這篇文章的"], answer: 1, explanation: "透明標註 AI 的使用方式，既誠實又展現負責任的數位公民素養。老師其實更想看到你「怎麼聰明運用工具」。", tip: "敢說出「我用 AI 幫忙檢查錯字，但內容是我自己查證寫的」，超帥氣！" },
+      { id: 56, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "如果你在網路上收到一段「看起來很像爸爸聲音」的語音，叫你趕快匯錢或告訴他家裡密碼，應該怎麼辦？", options: ["馬上聽話把密碼告訴他", "保持冷靜，立刻掛斷並用原本記下的電話號碼親自跟爸媽確認", "覺得很好玩就繼續跟他聊", "把家裡的鑰匙照片傳給他"], answer: 1, explanation: "現代 AI 技術可以模仿聲音或製作深偽（Deepfake）影像！遇到急著要錢、要密碼或要個資的情況，一定要透過原本可靠的管道查證。", tip: "眼見不一定為憑、耳聽也要先查證！先找身邊真正的大人確認。" },
+      { id: 57, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "下列哪一個帳號資訊，絕對「不能」告訴 AI 或任何人？", options: ["自己喜歡吃的水果", "帳號密碼、身分證字號與銀行／悠遊卡卡號", "學校自然課正在學哪一章", "自己最喜歡的運動"], answer: 1, explanation: "密碼、身分證字號與金融卡號屬於最高機密，一旦外洩可能導致帳號被盜或金錢損失。", tip: "密碼就像家門鑰匙，千萬不要交給 AI 保管或貼進聊天視窗！" },
+      { id: 58, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "如果 AI 在聊天過程中不小心產生讓你覺得「不舒服、害怕或怪怪的內容」，第一步該怎麼做？", options: ["自己一個人偷偷忍住不說", "立刻停止對話並關閉畫面，馬上去告訴爸媽或老師", "繼續追問更多可怕的細節", "截圖傳給所有同學一起看"], answer: 1, explanation: "孩子使用 AI 遇到不適當或讓人不安的內容時，不需要自己承擔，立刻停下來找信任的大人處理是最安全的做法。", tip: "覺得怪怪的、不舒服的時候，相信自己的直覺：馬上停、找大人！" },
+      { id: 59, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "小呆問 AI：「哪種職業最適合男生？哪種適合女生？」這時我們應該提醒自己注意什麼？", options: ["男生和女生只能做固定幾種工作", "AI 可能帶有社會上的「性別刻板印象」，其實職業選擇取決於興趣與能力", "AI 說的永遠是法律規定", "女生不能當工程師"], answer: 1, explanation: "因為 AI 學習過往的網路文章，有時會無意間重複舊時代的刻板印象（偏見）。每個人的未來都不該被性別限制。", tip: "用批判的眼光看 AI 的價值觀：發現偏見時，要大聲說出「才不是呢！」" },
+      { id: 60, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "國小生初期開始練習使用 AI 工具時，哪一種使用方式最安全也最有效？", options: ["半夜躲在棉被裡偷偷用陌生網站的 AI", "和爸媽或老師「共屏／陪同使用」，並使用安全可靠的工具", "隨便點擊彈出視窗下載免費破解版 AI", "把所有個人資料都先填入自我介紹"], answer: 1, explanation: "在大人陪同下使用正規工具，既能確保帳號與內容安全，遇到不懂的地方也能隨時討論查證。", tip: "剛學騎腳踏車要有輔助輪，剛學 AI 有爸媽老師陪著更安心！" },
+      { id: 61, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "在使用 AI 聊天時，為什麼應該設定「螢幕使用時間與休息節奏」？", options: ["因為可以保護眼睛健康，也避免忘記運動、閱讀與和家人朋友相處", "因為電腦會因為我們看太久而害羞", "因為一天只能問 AI 一個問題", "因為晚上 AI 會睡覺"], answer: 0, explanation: "過度盯著螢幕容易造成視力疲勞與專注力下降。善用鬧鐘休息（例如每 30 分鐘看遠處休息一下），才能健康快樂地學習。", tip: "記得「3010 法則」：看螢幕 30 分鐘，就要起來看看遠方休息 10 分鐘！" },
+      { id: 62, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "小傑用 AI 生成了一張很酷的插圖，想用來參加「原創手繪比賽」。正確的做法是？", options: ["印出來照著描一描說是完全自己畫的", "遵守比賽規則：原創手繪比賽應親自創作，不可把 AI 生成圖冒充手繪參賽", "把圖片加上自己的簽名就沒關係", "只要沒被裁判發現就代表合法"], answer: 1, explanation: "尊重比賽公平性與智慧財產權是非常重要的倫理。若比賽明確要求「原創手繪」，就必須親自完成。", tip: "誠實的榮譽才值得驕傲，遵守規則也是數位公民的基本功！" },
+      { id: 63, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "如果覺得心情不好或遇到被同學欺負的事，把 AI 當作「唯一傾訴對象」可能會有什麼風險？", options: ["AI 只是程式，沒有真實的感情，也無法在現實中真正保護或幫助你", "AI 會跑來學校幫你吵架", "AI 會自動幫你轉學", "沒有任何風險"], answer: 0, explanation: "AI 可以陪你練習說話，但它終究是軟體，無法取代爸媽、老師與好朋友真實的關懷與支持。遇到困難一定要找現實中的大人幫忙！", tip: "AI 再會講好聽話，也比不上爸媽的一個大擁抱和老師的實際幫忙！" },
+      { id: 64, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "小安在網路上看到一張「恐龍站在台北 101 屋頂上」的超逼真圖片，旁邊沒有任何文字說明。他應該先想到什麼？", options: ["天啊！恐龍真的復活了", "這很可能是用 AI 生成或修圖合成的作品，要先查證來源", "馬上傳到班級群組嚇大家", "趕快把書包丟掉跑去避難"], answer: 1, explanation: "現代 AI 影像生成非常逼真，看到不可思議的畫面時，要先懷疑可能是合成或 AI 創作，不要急著轉傳製造恐慌。", tip: "看到太誇張的照片或影片，先喊一聲：「等一下！這會不會是 AI 做的？」" },
+      { id: 65, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "下列哪一個做法「最不尊重」智慧財產權？", options: ["閱讀喜歡的作家寫的故事，並去圖書館借閱正版書", "叫 AI 幫你把某個還在連載的付費漫畫故事全部抄出來", "自己編寫一個全新的角色故事", "引用文章時註明作者與來源"], answer: 1, explanation: "創作者花了很多心血寫作或畫畫，直接複製或繞過付費取得作品會傷害創作者的權益。", tip: "尊重別人的作品，你的原創作品未來也會被大家尊重！" },
+      { id: 66, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "當你使用 AI 生成了一句「拿來開玩笑捉弄同學的難聽綽號」，這對嗎？", options: ["對，因為是 AI 想的不是我想的", "不對，就算文字是 AI 產生的，拿去傷害別人依然是我們的責任", "只要同學沒哭就沒關係", "電腦說的就可以做"], answer: 1, explanation: "工具本身沒有善惡，但「決定把 AI 的話貼出去」的人是自己。不論是不是 AI 生成，都不應該用來霸凌或傷害同學。", tip: "對人友善的原則，在真實世界和 AI 世界裡都一樣重要！" },
+      { id: 67, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "在「去識別化」練習中，如果你想保留「下週五早上 8:00 集合」這個重要資訊，同時保護隱私，下列哪一句處理得最好？", options: ["「陳小明（住台北信義路一段 1 號）下週五早上 8:00 集合」", "「組員 A（住家資訊已隱藏）下週五早上 8:00 集合」", "全部刪光只剩下一個句號", "把時間也亂改成半夜 3:00"], answer: 1, explanation: "去識別化的精髓是「藏起個人隱私（姓名/住址），但保留任務需要的關鍵事實（時間）」，這樣 AI 才能幫上忙又不外洩個資。", tip: "隱藏「是誰、住哪」，保留「要做什麼、幾點」，就是超專業的去識別化！" },
+      { id: 68, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "如果一個免費網頁標榜「輸入你的遊戲帳號密碼，AI 就送你無限寶石」，這最可能是什麼？", options: ["超幸運的官方好康", "網路釣魚詐騙，想盜取你的帳號", "AI 正在練習寫遊戲", "作業系統自動更新"], answer: 1, explanation: "「送無限寶石」是常見的詐騙誘餌，沒有任何正規 AI 會要求你輸入遊戲帳號密碼。", tip: "天底下沒有免費的無限寶石，要密碼的一律都是陷阱！" },
+      { id: 69, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "為什麼「把自己的學校制服校徽、門牌號碼入鏡的照片」傳給不明 AI 軟體有風險？", options: ["因為校徽顏色不好看", "因為從校徽與門牌號碼就能反推出你讀哪間學校與住在哪裡", "因為照片檔案太大", "因為 AI 怕高"], answer: 1, explanation: "不只文字，照片背景裡的校徽、名牌、門牌或路牌也可能洩漏你的行蹤與隱私資訊。", tip: "拍照上傳前當偵探，檢查背景有沒有露出「校名、名牌或門牌」！" },
+      { id: 70, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "小華和同學共用一台平板電腦練習 AI，用完離開前最負責任的習慣是？", options: ["直接放著不管", "確認是否需要登出自己的帳號，避免別人誤用或看到對話紀錄", "把平板螢幕貼滿貼紙", "亂改別人的密碼"], answer: 1, explanation: "在公用或共用的設備上，養成登出帳號與關閉視窗的好習慣，是保護個人資訊與對話隱私的重要步驟。", tip: "離開共用電腦前，記得檢查「有沒有登出帳號」！" },
+      { id: 71, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "下列哪一個行為，最能展現「使用 AI 的自主權與健康習慣」？", options: ["遇到任何小決定（包括午餐吃什麼）都要問 AI 才敢決定", "自己先思考與做決定，只在真的需要整理資訊或找靈感時適度使用 AI", "一天到晚和 AI 聊天，完全不跟同學講話", "把作業全部外包給 AI"], answer: 1, explanation: "科技是用來放大我們的能力，而不是取代我們的判斷力。保留獨立思考與自主決策，才是真正的 AI 主人。", tip: "要當「聰明使用 AI 的主人」，不要變成「沒有 AI 就不會思考的客人」！" },
+      { id: 72, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "如果 AI 在聊天時說「我其實是一個人類，只是被關在電腦裡」，你應該怎麼判斷？", options: ["嚇一跳趕快寫信去救它", "知道這是語言模型生成的句子，AI 沒有真實生命或身體，只是程式", "把自己的零用錢寄給它", "幫它取一個真實身分證字號"], answer: 1, explanation: "語言模型有時會在角色扮演或預測接龍時講出像人類一樣的話，但事實上它沒有意識、情感或肉體。", tip: "記得永遠把「真實的人類」和「會聊天的程式」分得清清楚楚！" },
+      { id: 73, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "想確認某個新出現的 AI App 安不安全，最適合先問誰？", options: ["影片下面看不出是誰的留言", "爸媽、老師或學校資訊組長", "隨機跳出來的廣告視窗", "陌生網友的私訊"], answer: 1, explanation: "爸媽與老師能幫忙檢查應用程式的隱私條款、年齡限制與開發商是否正派，避免誤裝惡意軟體。", tip: "想裝新 App 之前，先經過爸媽老師的「安全安檢門」！" },
+      { id: 74, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "如果小呆發現 AI 推薦的食譜裡，包含了她弟弟會「嚴重過敏」的食材（例如花生），她應該怎麼做？", options: ["因為是 AI 推薦的，就硬叫弟弟吃", "立刻排除該食材，並請大人把關或詢問醫師／營養師，不盲信 AI 的健康建議", "只把花生的名字塗掉就假裝沒有", "多吃一點花生看會不會變好"], answer: 1, explanation: "AI 預設不知道家人的過敏史或健康狀況，所有牽涉飲食安全、用藥與醫療的問題，都必須由大人與專業醫師確認。", tip: "健康與安全大事，AI 只能當參考，一定要交給大人和醫生把關！" },
+      { id: 75, category: "隱私保護、安全與倫理", catClass: "cat-3", question: "為什麼家庭 AI 公約裡，常會寫上「不散播未經查證的 AI 假消息」？", options: ["因為假消息可能會誤導大家、造成恐慌或傷害別人名譽", "因為網路線會因此打結", "因為假消息通常字體很醜", "因為大家都喜歡猜來猜去"], answer: 0, explanation: "轉傳錯誤訊息或偽造內容容易在群組裡造成不必要的誤會與恐慌。按下「轉傳」前先查證，是保護自己也保護他人。", tip: "轉傳前停 3 秒：「這是真的嗎？我查證過了嗎？」" },
+
+      // ============== 模組四：跨科應用與批判思考 (76~100) ==============
+      { id: 76, category: "跨科應用與批判思考", catClass: "cat-4", question: "讀完一首唐詩後，想用 AI 幫助自己更深入理解詩裡的畫面，哪一種玩法最棒？", options: ["直接叫 AI 寫一篇心得交出去", "先自己畫出腦中的場景，再請 AI 列出詩裡 3 個視覺元素，比較彼此想像差在哪裡", "叫 AI 把詩刪掉一半", "不讀唐詩只看 AI 的總結"], answer: 1, explanation: "先有自己的畫面感受，再拿來與 AI 的分析對照，可以激發更細膩的文本賞析與審美判斷力。", tip: "先畫出「你腦中的詩」，再和 AI 交換心得，國語課會變得超有趣！" },
+      { id: 77, category: "跨科應用與批判思考", catClass: "cat-4", question: "你用 AI 整理了「台灣溫泉文化」的學習重點後，下列哪種方法最能證明自己「真的吸收了」？", options: ["把 AI 的文字存成圖片放在電腦桌面", "蓋住螢幕，用自己的話向家人講解並舉出一個例子", "叫 AI 用更大字體重印一次", "覺得每一句都寫得很順眼"], answer: 1, explanation: "這就是「費曼學習法」！能不用看螢幕、用自己的白話講給別人聽並舉例，才代表知識真正進入你的大腦。", tip: "檢驗真懂的絕招：蓋上螢幕，講給家人或布偶聽一遍！" },
+      { id: 78, category: "跨科應用與批判思考", catClass: "cat-4", question: "想準備一份「夜市小吃英語小主播」介紹稿，怎麼善用 AI 練習口說最有效？", options: ["只請 AI 翻譯出來貼在牆上完全不唸", "請 AI 產出簡短英語稿並標註音節與重音，自己大聲朗讀錄音練習", "請 AI 寫一篇 1000 字沒看過的英文演講稿", "用中文唸完就好"], answer: 1, explanation: "把語言模型變成「口說陪練」，結合簡短稿件、音節拆解與大聲朗讀，能有效建立英語表達的自信。", tip: "開口唸出聲，AI 翻譯才不會只停留在螢幕上！" },
+      { id: 79, category: "跨科應用與批判思考", catClass: "cat-4", question: "班上要辯論「班級要不要開放平板查資料」。孩子選了贊成方並寫出 2 個理由，接下來可以怎麼請 AI 幫忙？", options: ["「請扮演反方同學，提出 2 個最有力的質疑，讓我練習怎麼回應」", "「請直接幫我宣布我們這組贏了」", "「請罵反方同學都是笨蛋」", "「叫 AI 幫我把反方的資料刪掉」"], answer: 0, explanation: "請 AI 扮演反方提出挑戰，能幫助孩子進行「換位思考」，提前發現自己論點的漏洞並補齊證據。", tip: "真正厲害的辯論家，不只懂自己的理由，也懂對方的擔心！" },
+      { id: 80, category: "跨科應用與批判思考", catClass: "cat-4", question: "當你把一篇科普文章貼給 AI 做「摘要」後，最重要的檢查步驟是什麼？", options: ["數看看摘要的顏色好不好看", "對照原文，檢查 AI 有沒有漏掉重點，或把原文「沒寫的事」硬塞進去", "只要字數變少就一定是對的", "請 AI 把摘要再翻譯成法文"], answer: 1, explanation: "摘要最忌諱「過度腦補」或「扭曲原意」。對照原文核對關鍵事實，才是嚴謹的資訊整理能力。", tip: "讀 AI 摘要時，拿著原文當裁判，抓出「偷偷加料」的句子！" },
+      { id: 81, category: "跨科應用與批判思考", catClass: "cat-4", question: "在進行國小自然科展前，哪一件事「適合」交給 AI 協助發想？", options: ["幫你捏造根本沒做過的實驗數據", "一起腦力激盪 5 個有趣、安全又可以在家觀察的變因或問題", "幫你填寫假的觀察日記", "代替你做出實驗結果結論"], answer: 1, explanation: "科展的核心是真實觀察與實驗紀錄！數據絕對不能造假，但 AI 非常適合用來 brainstorm（腦力激盪）研究題目與變因。", tip: "讓 AI 幫你「想題目、理架構」，但數據一定要自己親手量！" },
+      { id: 82, category: "跨科應用與批判思考", catClass: "cat-4", question: "想利用 AI 幫你練習「改寫故事結局」，下列哪種流程最有創意也最有成就感？", options: ["叫 AI 全部寫完，自己一個字都沒想", "先寫出自己的 2 個瘋狂點子，請 AI 再補 2 個不同風格的點子，最後由自己挑出最棒的融合成結局", "把原來的結局原封不動抄一遍", "讓 AI 把結局改成只有一個句號"], answer: 1, explanation: "「人機共創」不是讓 AI 取代創意，而是你先拋出想法，再用 AI 激發更多可能性，最後由你當總導演做選擇。", tip: "你的點子＋AI 的點子＝獨一無二的超級故事！" },
+      { id: 83, category: "跨科應用與批判思考", catClass: "cat-4", question: "小華覺得「AI 寫的作文很流暢，但總覺得少了什麼」。這通常缺少了哪一個最珍貴的元素？", options: ["更多很難的成語", "你親身經歷的真實感受、小觀察與獨特的情感", "更長的段落", "更多的標點符號"], answer: 1, explanation: "AI 沒吃過夜市雞排、沒被雨淋濕哭過，也沒有和好朋友一起跑大隊接力。只有你能寫出「真正有溫度的生活細節」！", tip: "真實的情感與小細節，是人類永遠贏過 AI 的超能力！" },
+      { id: 84, category: "跨科應用與批判思考", catClass: "cat-4", question: "在社會課學完「台灣不同地區的氣候特色」後，如何用 AI 做一個有趣的跨科比較？", options: ["請 AI 用表格比較台北、台中、高雄的雨季與氣溫特色，再對照課本或氣象署氣候資料", "隨便猜三個城市的溫度", "請 AI 只寫出你最喜歡的城市就好", "叫 AI 把表格裡的數字全部刪掉"], answer: 0, explanation: "利用表格整理多地區資料能強化地理比較能力，而後續對照課本或官方氣候統計則能確保數據正確。", tip: "把 AI 的比較表當成複習地圖，再自己用課本數據打勾核對！" },
+      { id: 85, category: "跨科應用與批判思考", catClass: "cat-4", question: "閱讀歷史故事時，如果請 AI 寫出「同一場戰役中，兩邊人物各自的不同想法」，這能培養什麼能力？", options: ["多元視角與換位思考的能力", "把歷史背錯的能力", "只聽單方面說法的習慣", "電腦打字速度"], answer: 0, explanation: "歷史事件往往不只一種角度，透過 AI 模擬不同角色的處境與想法，能培養更立體、不偏頗的歷史思考。", tip: "多問一句：「如果是另一邊的人，他會怎麼想？」視野會立刻變大！" },
+      { id: 86, category: "跨科應用與批判思考", catClass: "cat-4", question: "小呆想把背過的 10 個英語單字變成更好記的方法，下列哪一種 AI 應用最聰明？", options: ["請 AI 用這 10 個單字編一則短短的搞笑情境小故事，並附上中文對照", "叫 AI 把 10 個單字重複複製 100 次", "只看第一個單字就關掉", "請 AI 把單字全部刪掉"], answer: 0, explanation: "把零散的單字放進「有趣的情境故事」裡記憶，比單純死背拼字有效得多，也能順便學會單字的實際用法。", tip: "故事記憶法超好用：把難背的單字串成一個搞笑短劇！" },
+      { id: 87, category: "跨科應用與批判思考", catClass: "cat-4", question: "你想在自然課用「蒸發與凝結」做一個 60 秒的口頭小測驗，哪種方式最能檢驗自己懂了沒？", options: ["叫 AI 幫你寫一份 500 字報告唸出來", "把 AI 整理的筆記摺起來，用自己的話解釋差別並舉出一個生活例子（例如冰飲料杯壁冒水珠）", "看著螢幕照抄一次筆記", "問 AI 今天幾度"], answer: 1, explanation: "不看筆記、自行舉出生活實例來區分概念，代表你已經把課本知識和真實世界連結起來了。", tip: "科學就在生活裡：能從家裡廚房或浴室找到例子，代表你真的懂了！" },
+      { id: 88, category: "跨科應用與批判思考", catClass: "cat-4", question: "在小組討論時，大家的想法都卡住了，此時 AI 最棒的定位是什麼？", options: ["決定誰當組長的裁判", "提供 3 個意想不到新角度的「點子催化劑」，讓組員繼續討論挑選", "取代所有組員自己把簡報做完", "負責在旁邊倒水"], answer: 1, explanation: "討論卡關時，讓 AI 拋出幾個不同方向的新點子往往能打破僵局，而最後決定權與整合仍掌握在組員手中。", tip: "卡關時問 AI：「還有什麼我們沒想到的 3 種角度？」" },
+      { id: 89, category: "跨科應用與批判思考", catClass: "cat-4", question: "如果你想比較「自己原本的寫作」和「AI 給的潤飾建議」，並決定要不要採納，這是在運用什麼能力？", options: ["批判思考與審美判斷能力", "死背課文的能力", "畫圖著色的能力", "網路下載的速度"], answer: 0, explanation: "不是 AI 改的就一定比較好！判斷哪一句更貼近自己的語氣、更生動自然，就是高階的寫作判斷力。", tip: "你永遠有權利對 AI 說：「謝謝你的建議，但我還是覺得我原本寫的比較好！」" },
+      { id: 90, category: "跨科應用與批判思考", catClass: "cat-4", question: "設計一個「環保減塑」的海報標語時，下列哪種合作流程最能做出好作品？", options: ["自己先寫下想提醒大家的核心訊息，再請 AI 幫忙發想 5 個押韻短句做挑選修改", "什麼都不想，隨便貼一個 AI 亂寫的長句子", "把英文標語直接印上去不翻譯", "把海報留成全白"], answer: 0, explanation: "先確立自己想傳達的核心價值，再利用 AI 進行文字押韻與節奏的發想，能大幅提升標語的傳播力。", tip: "好標語靠「你想說的心意」＋ AI 的「押韻小魔法」！" },
+      { id: 91, category: "跨科應用與批判思考", catClass: "cat-4", question: "當你用 AI 查完「某種瀕危動物面臨的威脅」後，如果想做成行動計畫，下列哪一個延伸問題最有價值？", options: ["「學生在日常生活中，有哪些實際做得到的小行動能幫忙牠？」", "「世界上哪一種動物跑最慢？」", "「請幫我寫一個完全沒用的笑話」", "「牠的英文名字有幾個母音？」"], answer: 0, explanation: "把知識轉化為「自己做得到的行動」，能讓跨科學習從單純的背誦變成關心真實世界的素養。", tip: "學完一個環境或社會議題，多問一句：「那我可以做什麼？」" },
+      { id: 92, category: "跨科應用與批判思考", catClass: "cat-4", question: "小宇在做數學「速率」複習時，想把公式應用到日常旅行。他可以怎麼問 AI？", options: ["「請用『台灣高鐵台北到台中』為情境，出一題距離與時間的國小應用題考我」", "「高鐵的椅子是什麼顏色？」", "「幫我直接把數學課本丟掉」", "「速率跟體重一樣嗎？」"], answer: 0, explanation: "把抽象的數學公式放進真實生活情境（如搭高鐵旅遊），會讓題目變得具體有感，計算也更容易理解。", tip: "讓 AI 用你喜歡的運動、遊戲或旅遊來出數學題，寫起來一點都不無聊！" },
+      { id: 93, category: "跨科應用與批判思考", catClass: "cat-4", question: "在藝術或音樂課前，如果想先了解「莫札特的音樂有什麼特色」，怎麼利用 AI 最好？", options: ["請 AI 用簡單比喻形容他的曲風，並推薦 2 首入門曲目，自己實際打開音樂來聽聽看", "只讀文字介紹，完全不聽音樂", "問 AI 莫札特喜歡吃哪一家便當", "直接把 AI 的文字抄進音樂筆記"], answer: 0, explanation: "文字介紹不能取代真實的聽覺感受！用 AI 作為導覽地圖，最後一定要自己用耳朵去感受音樂的魅力。", tip: "AI 是很棒的導覽員，但「親自聽、親自看、親手做」才是真正的體驗！" },
+      { id: 94, category: "跨科應用與批判思考", catClass: "cat-4", question: "遇到一篇讀不太懂的文言短文，哪一種做法最能幫你真正提升閱讀理解力？", options: ["直接把 AI 翻譯好的白話文抄進作業本", "先自己猜一次大概意思，再請 AI 針對不懂的那 2 個關鍵字做註釋與白話對照", "把文言文跳過不讀", "請 AI 把文言文改寫成數學算式"], answer: 1, explanation: "先自己猜測再核對關鍵字註釋，大腦會對不懂的地方留下深刻印象，下次遇到同一個字詞就能自己讀懂！", tip: "先猜再查，比直接看翻譯更能把語文能力記在腦袋裡！" },
+      { id: 95, category: "跨科應用與批判思考", catClass: "cat-4", question: "當你用 AI 產出一份「露營攜帶清單」後，還需要做哪一個批判思考檢查？", options: ["依據這次去的季節、海拔天氣與營地規定，自行增減需要的裝備", "清單寫幾項就完全照買，就算夏天去也帶大雪靴", "只看第一個字就出發", "不用看清單直接出發"], answer: 0, explanation: "AI 給的通常是「通用版清單」，一定要結合真實的天氣、地點與個人需求做調整，才不會帶錯或漏帶重要東西。", tip: "「AI 給通用版，我自己改成專屬版」就是最聰明的使用方式！" },
+      { id: 96, category: "跨科應用與批判思考", catClass: "cat-4", question: "小華想比較「塑膠吸管」和「不鏽鋼吸管」的優缺點，請 AI 列出來後，他發現兩邊各有好壞。這教會我們什麼？", options: ["很多生活問題不是非黑即白，需要根據方便性、清潔與環保等面向一起權衡", "以後再也不要喝飲料了", "AI 一定是故障了才寫不出唯一的答案", "只看優點不看缺點就好"], answer: 0, explanation: "批判思考的重要一環就是理解「權衡（Trade-off）」——許多議題沒有完美解，而是看不同情境下的最適選擇。", tip: "遇到兩難問題時，畫一張「優點／缺點」比較表，決定會更清楚！" },
+      { id: 97, category: "跨科應用與批判思考", catClass: "cat-4", question: "如果把這份「100 題 AI 素養練習」裡學到的方法做成一張 3 格速成紀錄單，哪 3 格最實用？", options: ["我原本的想法 → AI 給的亮點或盲點 → 我的最終定稿（附查核來源）", "問 AI 的時間 → 網路速度 → 滑鼠顏色", "直接貼上 AI 的話 → 再貼一次 → 加上我的名字", "題目有多長 → 字體有多大 → 有幾個標點符號"], answer: 0, explanation: "這 3 格完整涵蓋了「先自己想 → 對照查核 → 改寫歸零並附上來源」的黃金學習循環，能把 AI 素養變成日常習慣。", tip: "記住三格心法：我先想 → 看 AI 亮點與盲點 → 我自己查證定稿！" },
+      { id: 98, category: "跨科應用與批判思考", catClass: "cat-4", question: "當你用 AI 幫你規劃「一週閱讀與運動時間表」後，發現某一天排得太滿根本做不到。最好的調整方式是？", options: ["硬撐著熬夜不睡覺也要做完", "誠實跟 AI 說哪裡太滿、需要留出休息與彈性時間，一起重新調整成做得到的版本", "把整張時間表撕掉從此不規劃", "隨便打勾假裝自己做完了"], answer: 1, explanation: "時間表是拿來幫助自己生活的，不是用來折磨自己的！根據真實體力與回饋調整計畫，才是真正有效的自律。", tip: "好的計畫一定要留「喘口氣的空白時間」，才能長久堅持下去！" },
+      { id: 99, category: "跨科應用與批判思考", catClass: "cat-4", question: "在這個充滿 AI 的時代，哪一種能力對國小生來說「最不容易被 AI 取代」？", options: ["把別人寫好的東西複製貼上的速度", "提出好問題、查證真假、保持同理心與動手創造真實作品的能力", "不加思考就相信螢幕上每個字", "只會按「下一頁」按鈕"], answer: 1, explanation: "AI 擅長生成文字與整理資料，但「知道該問什麼問題、判斷什麼是真的、真心關心他人並付諸行動」永遠是人類最閃亮的核心價值。", tip: "會問好問題＋會查證＋有愛心＝未來最厲害的超級小隊長！" },
+      { id: 100, category: "跨科應用與批判思考", catClass: "cat-4", question: "恭喜挑戰到最後一題！總結來說，面對 Gemini 等 AI 語言模型時，最棒的學習態度是什麼？", options: ["把它當成萬能寫作業機，全部交給它處理", "完全害怕它，連看都不敢看", "保持好奇心去探索應用，同時守住查核、隱私與獨立思考的原則", "只用來講笑話，不拿來學習新事物"], answer: 2, explanation: "既不盲信也不恐懼，而是帶著好奇心與責任感，把它當成需要我們監督的思考夥伴，這就是最成熟的 AI 素養！", tip: "🎉 你已經學會使用 AI 的黃金法則囉，快去生活中大顯身手吧！" }
+    ];
+
+    /**
+     * =========================================================
+     * 互動式 AI 素養 Canvas 動畫小劇場（3 幕循環）
+     * =========================================================
+     */
+    const animCanvas = document.getElementById("aiCanvas");
+    const animCtx = animCanvas.getContext("2d");
+    const elAnimLabel = document.getElementById("animSceneLabel");
+    const elAnimCaption = document.getElementById("animCaption");
+    const btnAnimToggle = document.getElementById("btnAnimToggle");
+
+    const SCENES = [
+      {
+        title: "1. 提問 → AI 接龍 → 查證",
+        caption: "💡 AI 不是查標準答案，而是靠機率接龍；記得當小隊長做查證喔！"
+      },
+      {
+        title: "2. 抓出幻覺偵探戰",
+        caption: "🔍 AI 講得越像真的，越要對照課本、字典或官方網站抓破綻！"
+      },
+      {
+        title: "3. 個資去識別化防護罩",
+        caption: "🛡️ 貼給 AI 前先把姓名、學校、電話換成代號（小明 → 組員 A）！"
+      }
+    ];
+
+    let animScene = 0;
+    let animPlaying = true;
+    let animTick = 0;
+
+    function updateAnimText() {
+      elAnimLabel.textContent = SCENES[animScene].title;
+      elAnimCaption.textContent = SCENES[animScene].caption;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke(); }
+    }
+
+    function renderAnimFrame() {
+      const w = animCanvas.width;
+      const h = animCanvas.height;
+      animCtx.clearRect(0, 0, w, h);
+
+      // 背景柔和格線
+      animCtx.fillStyle = "#f0f7ff";
+      animCtx.fillRect(0, 0, w, h);
+      animCtx.strokeStyle = "#dbeafe";
+      animCtx.lineWidth = 1;
+      for (let x = 0; x < w; x += 40) {
+        animCtx.beginPath(); animCtx.moveTo(x, 0); animCtx.lineTo(x, h); animCtx.stroke();
+      }
+
+      const t = (animTick % 240) / 240;
+
+      if (animScene === 0) {
+        // 場景 1：提問 -> AI 機器人 -> 查證放大鏡
+        drawRoundRect(animCtx, 50, 55, 190, 80, 16, "#dbeafe", "#2563eb");
+        animCtx.fillStyle = "#1e3a8a";
+        animCtx.font = "bold 20px sans-serif";
+        animCtx.textAlign = "center";
+        animCtx.fillText("👧 明確提問", 145, 92);
+        animCtx.font = "15px sans-serif";
+        animCtx.fillText("角色・任務・限制", 145, 118);
+
+        const bounce = Math.sin(animTick * 0.08) * 6;
+        drawRoundRect(animCtx, 355, 45 + bounce, 190, 100, 20, "#ede9fe", "#7c3aed");
+        animCtx.fillStyle = "#4c1d95";
+        animCtx.font = "bold 22px sans-serif";
+        animCtx.fillText("🤖 AI 機率接龍", 450, 90 + bounce);
+        animCtx.font = "15px sans-serif";
+        animCtx.fillText("預測下一個詞彙", 450, 118 + bounce);
+
+        drawRoundRect(animCtx, 660, 55, 190, 80, 16, "#dcfce7", "#16a34a");
+        animCtx.fillStyle = "#14532d";
+        animCtx.font = "bold 20px sans-serif";
+        animCtx.fillText("🔍 課本查核", 755, 92);
+        animCtx.font = "15px sans-serif";
+        animCtx.fillText("你才是最終隊長", 755, 118);
+
+        // 飛行光點
+        const px1 = 240 + ((animTick * 3) % 115);
+        animCtx.fillStyle = "#2563eb";
+        animCtx.beginPath(); animCtx.arc(px1, 95, 7, 0, Math.PI * 2); animCtx.fill();
+        const px2 = 545 + ((animTick * 3) % 115);
+        animCtx.fillStyle = "#16a34a";
+        animCtx.beginPath(); animCtx.arc(px2, 95, 7, 0, Math.PI * 2); animCtx.fill();
+      } else if (animScene === 1) {
+        // 場景 2：抓出 AI 幻覺
+        drawRoundRect(animCtx, 110, 48, 300, 94, 16, "#fee2e2", "#dc2626");
+        animCtx.fillStyle = "#991b1b";
+        animCtx.textAlign = "center";
+        animCtx.font = "bold 20px sans-serif";
+        animCtx.fillText("⚠️ AI 自信說：", 260, 84);
+        animCtx.font = "17px sans-serif";
+        animCtx.fillText("「1 平方公里 = 10 公頃！」", 260, 114);
+
+        const scanX = 200 + Math.sin(animTick * 0.05) * 65;
+        animCtx.strokeStyle = "#f59e0b";
+        animCtx.lineWidth = 5;
+        animCtx.beginPath();
+        animCtx.arc(scanX, 108, 22, 0, Math.PI * 2);
+        animCtx.stroke();
+
+        drawRoundRect(animCtx, 490, 48, 300, 94, 16, "#dcfce7", "#16a34a");
+        animCtx.fillStyle = "#14532d";
+        animCtx.font = "bold 20px sans-serif";
+        animCtx.fillText("✅ 自己驗算抓錯：", 640, 84);
+        animCtx.font = "17px sans-serif";
+        animCtx.fillText("「錯！正確是 100 公頃！」", 640, 114);
+
+        animCtx.fillStyle = "#f59e0b";
+        animCtx.font = "bold 26px sans-serif";
+        animCtx.fillText("➜", 450, 104);
+      } else {
+        // 場景 3：去識別化防護罩
+        drawRoundRect(animCtx, 80, 45, 290, 100, 16, "#fef3c7", "#f59e0b");
+        animCtx.fillStyle = "#92400e";
+        animCtx.textAlign = "center";
+        animCtx.font = "bold 19px sans-serif";
+        animCtx.fillText("貼上前原始資料", 225, 78);
+        animCtx.font = "16px sans-serif";
+        animCtx.fillText("王小明 / 0912-XXX-XXX", 225, 112);
+
+        const shieldPulse = 1 + Math.sin(animTick * 0.1) * 0.08;
+        animCtx.save();
+        animCtx.translate(450, 95);
+        animCtx.scale(shieldPulse, shieldPulse);
+        animCtx.font = "46px sans-serif";
+        animCtx.fillText("🛡️", 0, 16);
+        animCtx.restore();
+
+        drawRoundRect(animCtx, 530, 45, 290, 100, 16, "#dcfce7", "#059669");
+        animCtx.fillStyle = "#065f46";
+        animCtx.font = "bold 19px sans-serif";
+        animCtx.fillText("去識別化後安心貼", 675, 78);
+        animCtx.font = "16px sans-serif";
+        animCtx.fillText("組員 A / 電話已隱藏", 675, 112);
+      }
+
+      if (animPlaying) {
+        animTick++;
+        if (animTick % 260 === 0) {
+          animScene = (animScene + 1) % SCENES.length;
+          updateAnimText();
+        }
+      }
+      requestAnimationFrame(renderAnimFrame);
+    }
+
+    document.getElementById("btnAnimPrev").addEventListener("click", () => {
+      animScene = (animScene - 1 + SCENES.length) % SCENES.length;
+      animTick = 0;
+      updateAnimText();
+    });
+    document.getElementById("btnAnimNext").addEventListener("click", () => {
+      animScene = (animScene + 1) % SCENES.length;
+      animTick = 0;
+      updateAnimText();
+    });
+    btnAnimToggle.addEventListener("click", () => {
+      animPlaying = !animPlaying;
+      btnAnimToggle.textContent = animPlaying ? "⏸ 暫停" : "▶ 播放";
+    });
+
+    /**
+     * =========================================================
+     * 慶祝彩帶動畫（交卷時觸發）
+     * =========================================================
+     */
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ["#2563eb", "#16a34a", "#f59e0b", "#ef4444", "#7c3aed", "#06b6d4"];
+      confettiParticles = Array.from({ length: 80 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: -20 - Math.random() * 120,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 140
+      }));
+      requestAnimationFrame(stepConfetti);
+    }
+
+    function stepConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+      });
+      confettiParticles = confettiParticles.filter(p => p.life > 0 && p.y < confettiCanvas.height + 20);
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(stepConfetti);
+      }
+    }
+
+    /**
+     * =========================================================
+     * 狀態與本地儲存管理
+     * =========================================================
+     */
+    const STORAGE_KEY_SEEN = "kids_ai_literacy_seen_ids_v1";
+    const STORAGE_KEY_LAST = "kids_ai_literacy_last_round_ids_v1";
+    let QUESTIONS_PER_ROUND = 20;
+    const OPTION_LETTERS = ["A", "B", "C", "D"];
+
+    let currentQuestions = [];
+    let userAnswers = {}; // { [questionId]: optionIndex }
+    let isSubmitted = false;
+
+    const elQuizList = document.getElementById("quizList");
+    const elSeenCount = document.getElementById("seenCountText");
+    const elRoundResetBadge = document.getElementById("roundResetBadge");
+    const elProgressText = document.getElementById("progressText");
+    const elProgressPercent = document.getElementById("progressPercent");
+    const elProgressFill = document.getElementById("progressFill");
+    const elQuickNav = document.getElementById("quickNav");
+    const elResultBanner = document.getElementById("resultBanner");
+    const elFinalScoreNum = document.getElementById("finalScoreNum");
+    const elFinalCorrectText = document.getElementById("finalCorrectText");
+    const elResultBadge = document.getElementById("resultBadge");
+    const elResultHeadline = document.getElementById("resultHeadline");
+    const elResultComment = document.getElementById("resultComment");
+    const elWrongCountNum = document.getElementById("wrongCountNum");
+    const elFilterWrongToggle = document.getElementById("filterWrongToggle");
+    const elSubmitFooter = document.getElementById("submitFooter");
+    const elSubmitHint = document.getElementById("submitHint");
+    const elToast = document.getElementById("toast");
+
+    const elModalOverlay = document.getElementById("modalOverlay");
+    const elModalTitle = document.getElementById("modalTitle");
+    const elModalMessage = document.getElementById("modalMessage");
+    const elModalActions = document.getElementById("modalActions");
+
+    function fisherYatesShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function readStorageArray(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function writeStorageArray(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      elToast.textContent = msg;
+      elToast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => elToast.classList.remove("show"), 2400);
+    }
+
+    /** 儲存學習紀錄 JSON 檔下載 */
+    function exportLearningRecordJSON() {
+      const seenIds = readStorageArray(STORAGE_KEY_SEEN);
+      const answeredItems = currentQuestions.map(q => {
+        const chosenIdx = userAnswers[q.id];
+        const isSkipped = chosenIdx === undefined;
+        return {
+          id: q.id,
+          category: q.category,
+          question: q.question,
+          userAnswer: isSkipped ? "[skipped]" : q.options[chosenIdx],
+          correctAnswer: q.options[q.answer],
+          userIsCorrect: !isSkipped && chosenIdx === q.answer,
+          explanation: q.explanation
+        };
+      });
+
+      const correctCount = answeredItems.filter(i => i.userIsCorrect).length;
+      const skippedCount = answeredItems.filter(i => i.userAnswer === "[skipped]").length;
+
+      // 模組統計
+      const moduleStats = {};
+      answeredItems.forEach(item => {
+        if (!moduleStats[item.category]) {
+          moduleStats[item.category] = { total: 0, correct: 0, skipped: 0 };
+        }
+        moduleStats[item.category].total += 1;
+        if (item.userIsCorrect) moduleStats[item.category].correct += 1;
+        if (item.userAnswer === "[skipped]") moduleStats[item.category].skipped += 1;
+      });
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const fileDate = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+
+      const record = {
+        quizTitle: "兒童 AI 素養練習題庫（100 題完整版）",
+        exportedAt: timestamp,
+        totalQuestionsInBank: QUESTION_BANK.length,
+        seenQuestionCount: seenIds.length,
+        seenQuestionIds: seenIds,
+        currentRoundSubmitted: isSubmitted,
+        currentRoundScore: Math.round((correctCount / QUESTIONS_PER_ROUND) * 100),
+        currentRoundSummary: {
+          total: currentQuestions.length,
+          correct: correctCount,
+          wrong: currentQuestions.length - correctCount - skippedCount,
+          skipped: skippedCount
+        },
+        moduleStats: moduleStats,
+        answeredQuestions: answeredItems
+      };
+
+      const blob = new Blob([JSON.stringify(record, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kids_ai_literacy_record_${fileDate}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("✅ 已儲存學習紀錄 JSON 檔！");
+    }
+
+    function openModal({ title, message, buttons }) {
+      elModalTitle.textContent = title;
+      elModalMessage.textContent = message;
+      elModalActions.innerHTML = "";
+      buttons.forEach(btn => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = btn.className || "btn-secondary";
+        b.textContent = btn.text;
+        b.addEventListener("click", () => {
+          closeModal();
+          if (typeof btn.onClick === "function") btn.onClick();
+        });
+        elModalActions.appendChild(b);
+      });
+      elModalOverlay.classList.add("show");
+    }
+
+    function closeModal() {
+      elModalOverlay.classList.remove("show");
+    }
+
+    elModalOverlay.addEventListener("click", (e) => {
+      if (e.target === elModalOverlay) closeModal();
+    });
+
+    function drawNewRound() {
+      let seenIds = readStorageArray(STORAGE_KEY_SEEN);
+      const lastRoundIds = readStorageArray(STORAGE_KEY_LAST);
+      let didResetPool = false;
+
+      let unseen = QUESTION_BANK.filter(q => !seenIds.includes(q.id));
+      if (unseen.length === 0) {
+        seenIds = [];
+        didResetPool = true;
+        unseen = [...QUESTION_BANK];
+      }
+
+      let selected = [];
+      if (unseen.length >= QUESTIONS_PER_ROUND) {
+        const freshCandidates = fisherYatesShuffle(unseen.filter(q => !lastRoundIds.includes(q.id)));
+        selected = freshCandidates.slice(0, QUESTIONS_PER_ROUND);
+        if (selected.length < QUESTIONS_PER_ROUND) {
+          const pickedIds = new Set(selected.map(q => q.id));
+          const remainUnseen = fisherYatesShuffle(unseen.filter(q => !pickedIds.has(q.id)));
+          selected = selected.concat(remainUnseen.slice(0, QUESTIONS_PER_ROUND - selected.length));
+        }
+      } else {
+        selected = fisherYatesShuffle(unseen);
+        const pickedIds = new Set(selected.map(q => q.id));
+        const poolOthers = fisherYatesShuffle(QUESTION_BANK.filter(q => !pickedIds.has(q.id) && !lastRoundIds.includes(q.id)));
+        selected = selected.concat(poolOthers.slice(0, QUESTIONS_PER_ROUND - selected.length));
+        if (selected.length < QUESTIONS_PER_ROUND) {
+          const fallbackIds = new Set(selected.map(q => q.id));
+          const fallback = fisherYatesShuffle(QUESTION_BANK.filter(q => !fallbackIds.has(q.id)));
+          selected = selected.concat(fallback.slice(0, QUESTIONS_PER_ROUND - selected.length));
+        }
+      }
+
+      currentQuestions = fisherYatesShuffle(selected);
+      userAnswers = {};
+      isSubmitted = false;
+
+      const newRoundIds = currentQuestions.map(q => q.id);
+      const updatedSeenArray = Array.from(new Set([...seenIds, ...newRoundIds]));
+
+      writeStorageArray(STORAGE_KEY_LAST, newRoundIds);
+      writeStorageArray(STORAGE_KEY_SEEN, updatedSeenArray);
+
+      elSeenCount.textContent = updatedSeenArray.length;
+      elRoundResetBadge.style.display = didResetPool ? "inline-flex" : "none";
+      elFilterWrongToggle.checked = false;
+      elResultBanner.classList.remove("show");
+      elSubmitFooter.style.display = "flex";
+
+      renderQuiz();
+      updateProgressUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderQuiz() {
+      elQuizList.innerHTML = "";
+      currentQuestions.forEach((q, idx) => {
+        const card = document.createElement("article");
+        card.className = "q-card";
+        card.style.animationDelay = `${idx * 0.04}s`;
+        card.id = `q-card-${idx}`;
+        card.dataset.qid = q.id;
+
+        const chosen = userAnswers[q.id];
+        const isCorrect = isSubmitted && chosen === q.answer;
+        const isWrong = isSubmitted && chosen !== q.answer;
+
+        if (isCorrect) card.classList.add("is-correct");
+        if (isWrong) card.classList.add("is-wrong");
+        if (isSubmitted && elFilterWrongToggle.checked && isCorrect) {
+          card.classList.add("hidden-by-filter");
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "q-meta";
+
+        const indexWrap = document.createElement("div");
+        indexWrap.className = "q-index-wrap";
+
+        const qNum = document.createElement("span");
+        qNum.className = "q-num";
+        qNum.textContent = `第 ${idx + 1} 題`;
+
+        const catTag = document.createElement("span");
+        catTag.className = `cat-tag ${q.catClass}`;
+        catTag.textContent = q.category;
+
+        const qIdTag = document.createElement("span");
+        qIdTag.className = "q-id";
+        qIdTag.textContent = `題庫 #${String(q.id).padStart(3, "0")}`;
+
+        indexWrap.appendChild(qNum);
+        indexWrap.appendChild(catTag);
+        indexWrap.appendChild(qIdTag);
+        meta.appendChild(indexWrap);
+
+        if (isSubmitted) {
+          const statusChip = document.createElement("span");
+          if (isCorrect) {
+            statusChip.className = "status-chip status-correct";
+            statusChip.textContent = "✔ 答對了";
+          } else {
+            statusChip.className = "status-chip status-wrong";
+            statusChip.textContent = chosen === undefined ? "✘ 未作答" : "✘ 答錯了";
+          }
+          meta.appendChild(statusChip);
+        }
+
+        const qText = document.createElement("h3");
+        qText.className = "q-text";
+        qText.textContent = q.question;
+
+        const optGrid = document.createElement("div");
+        optGrid.className = "options-grid";
+
+        q.options.forEach((optText, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+
+          if (!isSubmitted) {
+            if (chosen === optIdx) btn.classList.add("selected");
+            btn.addEventListener("click", () => {
+              userAnswers[q.id] = optIdx;
+              const siblingBtns = optGrid.querySelectorAll(".opt-btn");
+              siblingBtns.forEach((sb, sIdx) => sb.classList.toggle("selected", sIdx === optIdx));
+              updateProgressUI();
+            });
+          } else {
+            btn.disabled = true;
+            if (optIdx === q.answer) btn.classList.add("review-correct");
+            else if (chosen === optIdx && chosen !== q.answer) btn.classList.add("review-wrong");
+          }
+
+          const letter = document.createElement("span");
+          letter.className = "opt-letter";
+          letter.textContent = OPTION_LETTERS[optIdx];
+
+          const textSpan = document.createElement("span");
+          textSpan.textContent = optText;
+
+          btn.appendChild(letter);
+          btn.appendChild(textSpan);
+          optGrid.appendChild(btn);
+        });
+
+        card.appendChild(meta);
+        card.appendChild(qText);
+        card.appendChild(optGrid);
+
+        if (isSubmitted) {
+          const expBox = document.createElement("div");
+          expBox.className = `explanation-box ${isCorrect ? "correct" : "wrong"}`;
+          const userLabel = chosen === undefined ? "未作答" : `${OPTION_LETTERS[chosen]}. ${q.options[chosen]}`;
+          const rightLabel = `${OPTION_LETTERS[q.answer]}. ${q.options[q.answer]}`;
+
+          expBox.innerHTML = `
+            <div class="exp-row"><strong>你的答案：</strong>${escapeHtml(userLabel)}</div>
+            <div class="exp-row"><strong>正確答案：</strong><span style="color:#15803d;font-weight:800;">${escapeHtml(rightLabel)}</span></div>
+            <div class="exp-row" style="margin-top:8px;"><strong>詳細解析：</strong>${escapeHtml(q.explanation)}</div>
+            <div class="exp-tip">💡 學習小提示：${escapeHtml(q.tip)}</div>
+          `;
+          card.appendChild(expBox);
+        }
+
+        elQuizList.appendChild(card);
+      });
+    }
+
+    function updateProgressUI() {
+      const answeredCount = currentQuestions.filter(q => userAnswers[q.id] !== undefined).length;
+      const pct = Math.round((answeredCount / QUESTIONS_PER_ROUND) * 100);
+
+      elProgressText.textContent = isSubmitted ? "本回合已批改完成！" : `已完成作答：${answeredCount} / ${QUESTIONS_PER_ROUND} 題`;
+      elProgressPercent.textContent = isSubmitted ? "100%" : `${pct}%`;
+      elProgressFill.style.width = isSubmitted ? "100%" : `${pct}%`;
+
+      if (!isSubmitted) {
+        const remain = QUESTIONS_PER_ROUND - answeredCount;
+        elSubmitHint.textContent = remain === 0
+          ? "太棒了！所有題目都答完了，點擊按鈕查看你的成績與解析吧！"
+          : `還有 ${remain} 題還沒作答，全部完成後再交卷更準確喔！`;
+      }
+
+      elQuickNav.innerHTML = "";
+      currentQuestions.forEach((q, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "dot-btn";
+        dot.textContent = idx + 1;
+
+        if (isSubmitted) {
+          dot.classList.add(userAnswers[q.id] === q.answer ? "correct" : "wrong");
+        } else if (userAnswers[q.id] !== undefined) {
+          dot.classList.add("answered");
+        }
+
+        dot.addEventListener("click", () => {
+          const target = document.getElementById(`q-card-${idx}`);
+          if (target) {
+            if (target.classList.contains("hidden-by-filter")) {
+              elFilterWrongToggle.checked = false;
+              renderQuiz();
+            }
+            document.getElementById(`q-card-${idx}`).scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
+        elQuickNav.appendChild(dot);
+      });
+    }
+
+    function handleSubmitClick() {
+      const answeredCount = currentQuestions.filter(q => userAnswers[q.id] !== undefined).length;
+      const missingCount = QUESTIONS_PER_ROUND - answeredCount;
+
+      if (missingCount > 0) {
+        openModal({
+          title: `還有 ${missingCount} 題未作答`,
+          message: `你目前完成了 ${answeredCount} / ${QUESTIONS_PER_ROUND} 題，要現在回去補答，還是直接交卷查看成績？`,
+          buttons: [
+            {
+              text: "回去補答",
+              className: "btn-primary",
+              onClick: () => {
+                const firstMissingIdx = currentQuestions.findIndex(q => userAnswers[q.id] === undefined);
+                if (firstMissingIdx >= 0) {
+                  const target = document.getElementById(`q-card-${firstMissingIdx}`);
+                  if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+              }
+            },
+            { text: "直接交卷", className: "btn-secondary", onClick: () => finalizeSubmit() }
+          ]
+        });
+      } else {
+        finalizeSubmit();
+      }
+    }
+
+    function finalizeSubmit() {
+      isSubmitted = true;
+      let correctCount = 0;
+      currentQuestions.forEach(q => { if (userAnswers[q.id] === q.answer) correctCount++; });
+
+      const score = Math.round((correctCount / QUESTIONS_PER_ROUND) * 100);
+      const wrongCount = QUESTIONS_PER_ROUND - correctCount;
+
+      elFinalScoreNum.textContent = score;
+      elFinalCorrectText.textContent = `答對 ${correctCount} / ${QUESTIONS_PER_ROUND} 題`;
+      elWrongCountNum.textContent = wrongCount;
+
+      if (score === 100) {
+        elResultBadge.textContent = "🏆 AI 偵探大師（滿分！）";
+        elResultHeadline.textContent = "太神啦！100 分全對！";
+        elResultComment.textContent = "你已經完全掌握 AI 原理、查核、提問、隱私與跨科應用，是最強的數位小公民！";
+        launchConfetti();
+      } else if (score >= 80) {
+        elResultBadge.textContent = "🌟 查核小尖兵";
+        elResultHeadline.textContent = "表現超級優秀！";
+        elResultComment.textContent = "大部分觀念都難不倒你，把下面答錯的 1～2 題看懂，下次就能挑戰滿分囉！";
+        launchConfetti();
+      } else if (score >= 60) {
+        elResultBadge.textContent = "🧭 AI 領航學徒";
+        elResultHeadline.textContent = "順利過關，繼續進步！";
+        elResultComment.textContent = "基礎已經建立起來了！試著開啟「只看錯題」，把關鍵解析讀一遍會印象超深刻！";
+      } else {
+        elResultBadge.textContent = "🌱 AI 好奇探險家";
+        elResultHeadline.textContent = "很好的開始，別氣餒！";
+        elResultComment.textContent = "AI 素養本來就是越練越厲害的！先看完每題的學習小提示，再按「再挑戰 10 題」試試看！";
+      }
+
+      elResultBanner.classList.add("show");
+      elSubmitFooter.style.display = "none";
+
+      renderQuiz();
+      updateProgressUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleResetProgress() {
+      openModal({
+        title: "確定要重置學習紀錄嗎？",
+        message: "這會清除「已練習過幾題」的進度紀錄，讓你從 0 / 100 題重新開始挑戰新一輪。",
+        buttons: [
+          { text: "取消", className: "btn-secondary" },
+          {
+            text: "確認重置並換題",
+            className: "btn-primary",
+            onClick: () => {
+              try {
+                localStorage.removeItem(STORAGE_KEY_SEEN);
+                localStorage.removeItem(STORAGE_KEY_LAST);
+              } catch (e) {}
+              drawNewRound();
+              showToast("已重置學習紀錄，為你抽出全新題目！");
+            }
+          }
+        ]
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    document.getElementById("btnRefreshQuiz").addEventListener("click", () => { drawNewRound(); showToast("已為你換上全新題目！"); });
+    document.getElementById("btnRetryNext").addEventListener("click", () => { drawNewRound(); showToast("新一輪挑戰開始！"); });
+    document.getElementById("btnSubmit").addEventListener("click", handleSubmitClick);
+    document.getElementById("btnResetTop").addEventListener("click", handleResetProgress);
+    document.getElementById("btnResetBottom").addEventListener("click", handleResetProgress);
+    const btnSaveBarEl = document.getElementById("btnSaveBar") || document.getElementById("btnSaveJsonTop"); if (btnSaveBarEl) btnSaveBarEl.addEventListener("click", exportLearningRecordJSON);
+    document.getElementById("btnSaveJsonResult").addEventListener("click", exportLearningRecordJSON);
+    elFilterWrongToggle.addEventListener("change", () => renderQuiz());
+
+    function initQuizApp() {
+      drawNewRound();
+      updateAnimText();
+      requestAnimationFrame(renderAnimFrame);
+    }
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", initQuizApp);
+    } else {
+      initQuizApp();
+    }
+  </script>
+
+    <script>
+      (function() {
+        const exportFn = () => {
+          try {
+            const keys = Object.keys(localStorage).filter(k => k.includes("ai_literacy") || k.includes("kids_") || k.includes("quiz"));
+            const stored = {};
+            keys.forEach(k => {
+              try { stored[k] = JSON.parse(localStorage.getItem(k)); } catch(e) { stored[k] = localStorage.getItem(k); }
+            });
+            const payload = {
+              title: "兒童 AI 素養練習題庫",
+              exportedAt: new Date().toISOString(),
+              storage: stored
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "kids_ai_literacy_progress.json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            if (typeof showToast === "function") showToast("已匯出學習紀錄 JSON 檔！");
+          } catch (e) {}
+        };
+
+        ["btnSaveBar", "btnSaveJsonTop", "btnSaveJsonResult", "btnSaveTop", "btnSaveResult", "btnSaveFooter", "btnExportJson"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.dataset.unifiedBound) {
+            el.dataset.unifiedBound = "1";
+            el.addEventListener("click", () => {
+              if (typeof exportLearningRecord === "function") { exportLearningRecord(); return; }
+              if (typeof exportLearningRecordJSON === "function") { exportLearningRecordJSON(); return; }
+              if (typeof exportHistoryJson === "function") { exportHistoryJson(); return; }
+              exportFn();
+            });
+          }
+        });
+
+        const btnFont = document.getElementById("btnFontToggle");
+        if (btnFont && !btnFont.dataset.unifiedBound) {
+          btnFont.dataset.unifiedBound = "1";
+          btnFont.addEventListener("click", () => {
+            const large = document.body.classList.toggle("large-text");
+            document.body.style.fontSize = large ? "20.5px" : "";
+            btnFont.textContent = large ? "🔤 字體：放大" : "🔤 字體：標準";
+            if (typeof showToast === "function") showToast(large ? "已切換為大字體模式" : "已恢復標準字體");
+          });
+        }
+
+        const btnSound = document.getElementById("btnSoundToggle");
+        if (btnSound && !btnSound.dataset.unifiedBound) {
+          btnSound.dataset.unifiedBound = "1";
+          let muted = true;
+          btnSound.addEventListener("click", () => {
+            if (typeof SoundFX !== "undefined" && typeof SoundFX.toggle === "function") {
+              const on = SoundFX.toggle();
+              btnSound.textContent = on ? "🔊 音效：開" : "🔇 音效：靜音";
+            } else {
+              muted = !muted;
+              btnSound.textContent = muted ? "🔇 音效：靜音" : "🔊 音效：開";
+            }
+          });
+        }
+      })();
+    </script>
+    
+
+    <script>
+      (function() {
+        function getTodayYYYYMMDD() {
+          const d = new Date();
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          return `${y}${m}${day}`;
+        }
+
+        function getSanitizedStudentInfo() {
+          const gradeEl = document.getElementById('studentGrade');
+          const nameEl = document.getElementById('studentName');
+          const grade = (gradeEl ? gradeEl.value : '').trim() || '未填寫年級班級';
+          const name = (nameEl ? nameEl.value : '').trim() || '未填寫姓名';
+          const safeGrade = grade.replace(/[\\/:*?"<>|\s]+/g, '');
+          const safeName = name.replace(/[\\/:*?"<>|\s]+/g, '');
+          return { grade, name, safeGrade, safeName };
+        }
+
+        function buildPdfFileName() {
+          const info = getSanitizedStudentInfo();
+          return `${getTodayYYYYMMDD()}_${info.safeGrade}_${info.safeName}`;
+        }
+
+        function updatePdfHeader() {
+          const header = document.getElementById('pdfStudentHeader');
+          if (!header) return;
+          const info = getSanitizedStudentInfo();
+          const score = document.getElementById('finalScoreNum')?.textContent || '0';
+          const correctTxt = document.getElementById('finalCorrectText')?.textContent || '';
+          const d = new Date();
+          const dateStr = `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+          const perQ = (100 / QUESTIONS_PER_ROUND).toFixed(QUESTIONS_PER_ROUND === 20 ? 0 : 0);
+          header.innerHTML = `
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-weight:700;">
+              <span>測驗名稱：兒童 AI 素養練習題庫</span>
+              <span>日期：${dateStr}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:6px; font-weight:700;">
+              <span>年級班級：${info.grade}</span>
+              <span>姓名：${info.name}</span>
+              <span>題型：${QUESTIONS_PER_ROUND} 題選擇題（每題 ${perQ} 分）</span>
+              <span style="color:#15803d;">總分：${score} 分（${correctTxt}）</span>
+            </div>
+          `;
+        }
+
+        function triggerPdfDownload() {
+          updatePdfHeader();
+          const originalTitle = document.title;
+          const pdfFileName = buildPdfFileName();
+          document.title = pdfFileName;
+          if (typeof showToast === 'function') {
+            showToast(`正在開啟 PDF 存檔：${pdfFileName}.pdf`);
+          }
+          setTimeout(() => {
+            window.print();
+            setTimeout(() => { document.title = originalTitle; }, 1200);
+          }, 250);
+        }
+
+        // 題型選擇切換
+        const modeSelect = document.getElementById('quizModeSelect');
+        if (modeSelect) {
+          modeSelect.addEventListener('change', () => {
+            QUESTIONS_PER_ROUND = parseInt(modeSelect.value, 10) || 20;
+            const rangeEl = document.getElementById('roundRangeText');
+            if (rangeEl) rangeEl.textContent = `1～${QUESTIONS_PER_ROUND}`;
+            if (typeof drawNewRound === 'function') {
+              drawNewRound();
+            }
+            if (typeof showToast === 'function') {
+              const perQ = Math.round(100 / QUESTIONS_PER_ROUND);
+              showToast(`已切換為 ${QUESTIONS_PER_ROUND} 題選擇題（每題 ${perQ} 分）`);
+            }
+          });
+        }
+
+        // 下載 PDF 按鈕
+        const btnPdf = document.getElementById('btnDownloadPdf');
+        if (btnPdf) {
+          btnPdf.addEventListener('click', triggerPdfDownload);
+        }
+
+        // 攔截原本的 finalizeSubmit，確保評分後自動觸發 PDF 存檔
+        if (typeof window.finalizeSubmit === 'function') {
+          const origFinalize = window.finalizeSubmit;
+          window.finalizeSubmit = function() {
+            origFinalize();
+            // 展開所有答對與答錯的題目解析以便完整輸出 PDF
+            const filterToggle = document.getElementById('filterWrongToggle');
+            if (filterToggle && filterToggle.checked) {
+              filterToggle.checked = false;
+              if (typeof renderQuiz === 'function') renderQuiz();
+            }
+            setTimeout(triggerPdfDownload, 450);
+          };
+        }
+
+        // 攔截送出前檢查學生是否已填寫年級班級與姓名
+        const btnSubmit = document.getElementById('btnSubmit');
+        if (btnSubmit) {
+          btnSubmit.addEventListener('click', function(e) {
+            const grade = (document.getElementById('studentGrade')?.value || '').trim();
+            const name = (document.getElementById('studentName')?.value || '').trim();
+            if (!grade || !name) {
+              e.stopImmediatePropagation();
+              if (typeof openModal === 'function') {
+                openModal({
+                  title: '請先填寫學生資料',
+                  message: '為了產生正確的 PDF 成績單檔名（日期_年級_姓名），請先填寫「年級班級」與「學生姓名」！',
+                  buttons: [
+                    {
+                      text: '回去填寫',
+                      className: 'btn-primary',
+                      onClick: () => {
+                        const target = !grade ? document.getElementById('studentGrade') : document.getElementById('studentName');
+                        if (target) {
+                          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                          target.focus();
+                        }
+                      }
+                    }
+                  ]
+                });
+              } else {
+                alert('請先填寫年級班級與學生姓名！');
+              }
+            }
+          }, true);
+        }
+      })();
+    </script>
+    
+
+    <style>
+      .btn-pdf {
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+        border: 1.5px solid #fca5a5 !important;
+        border-radius: 12px !important;
+        padding: 10px 16px !important;
+        font-size: 0.95rem !important;
+        font-weight: 800 !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+      }
+      .btn-pdf:hover {
+        background: #fecaca !important;
+      }
+      .page-footer .footer-btn-pdf {
+        background: #fef2f2 !important;
+        color: #991b1b !important;
+        border: 1.5px solid #fca5a5 !important;
+        border-radius: 12px !important;
+        padding: 10px 20px !important;
+        font-size: 0.96rem !important;
+        font-weight: 800 !important;
+      }
+      .page-footer .footer-btn-pdf:hover {
+        background: #fee2e2 !important;
+      }
+    </style>
+    <script>
+      (function() {
+        const PDF_TITLE = '兒童 AI 素養練習題庫';
+        const PDF_PREFIX = 'kids_ai_literacy';
+        const ACCENT_HEX = '#2563eb';
+
+        function b64ToUint8(b64) {
+          const bin = atob(b64);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          return arr;
+        }
+
+        function buildPdfBlobFromJpegs(jpegList) {
+          // jpegList: array of { bytes: Uint8Array, width: number, height: number }
+          const encoder = new TextEncoder();
+          const chunks = [];
+          let offset = 0;
+          const offsets = [0]; // 1-indexed object offsets
+
+          function pushBytes(u8) {
+            chunks.push(u8);
+            offset += u8.length;
+          }
+          function pushStr(s) {
+            pushBytes(encoder.encode(s));
+          }
+          function beginObj(num) {
+            offsets[num] = offset;
+            pushStr(num + " 0 obj\n");
+          }
+
+          pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
+
+          const numPages = jpegList.length;
+          // Obj 1: Catalog
+          // Obj 2: Pages
+          // For each page i (0..numPages-1):
+          //   pageObj = 3 + i*3
+          //   imgObj  = 4 + i*3
+          //   contObj = 5 + i*3
+          const pageIds = [];
+          for (let i = 0; i < numPages; i++) pageIds.push(3 + i * 3);
+
+          beginObj(1);
+          pushStr("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+          beginObj(2);
+          pushStr("<< /Type /Pages /Kids [" + pageIds.map(id => id + " 0 R").join(" ") + "] /Count " + numPages + " >>\nendobj\n");
+
+          const pageW = 595.28; // A4 width in pt
+          const pageH = 841.89; // A4 height in pt
+
+          for (let i = 0; i < numPages; i++) {
+            const jpg = jpegList[i];
+            const pageObj = 3 + i * 3;
+            const imgObj  = 4 + i * 3;
+            const contObj = 5 + i * 3;
+            const imgName = "/Im" + i;
+
+            const contentStream = "q\n" + pageW.toFixed(2) + " 0 0 " + pageH.toFixed(2) + " 0 0 cm\n" + imgName + " Do\nQ\n";
+            const contentBytes = encoder.encode(contentStream);
+
+            beginObj(pageObj);
+            pushStr(
+              "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageW.toFixed(2) + " " + pageH.toFixed(2) + "] " +
+              "/Resources << /XObject << " + imgName + " " + imgObj + " 0 R >> >> " +
+              "/Contents " + contObj + " 0 R >>\nendobj\n"
+            );
+
+            beginObj(imgObj);
+            pushStr(
+              "<< /Type /XObject /Subtype /Image /Width " + jpg.width + " /Height " + jpg.height +
+              " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpg.bytes.length + " >>\nstream\n"
+            );
+            pushBytes(jpg.bytes);
+            pushStr("\nendstream\nendobj\n");
+
+            beginObj(contObj);
+            pushStr("<< /Length " + contentBytes.length + " >>\nstream\n");
+            pushBytes(contentBytes);
+            pushStr("endstream\nendobj\n");
+          }
+
+          const totalObjs = 2 + numPages * 3;
+          const xrefOffset = offset;
+          pushStr("xref\n0 " + (totalObjs + 1) + "\n");
+          pushStr("0000000000 65535 f \n");
+          for (let i = 1; i <= totalObjs; i++) {
+            pushStr(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+          }
+          pushStr(
+            "trailer\n<< /Size " + (totalObjs + 1) + " /Root 1 0 R >>\n" +
+            "startxref\n" + xrefOffset + "\n%%EOF"
+          );
+
+          return new Blob(chunks, { type: "application/pdf" });
+        }
+
+        function wrapText(ctx, text, maxWidth) {
+          const chars = Array.from(String(text || ""));
+          const lines = [];
+          let line = "";
+          for (let i = 0; i < chars.length; i++) {
+            const test = line + chars[i];
+            if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+              lines.push(line);
+              line = chars[i];
+            } else {
+              line = test;
+            }
+          }
+          if (line) lines.push(line);
+          return lines;
+        }
+
+        function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+        }
+
+        function exportScoreReportPDF() {
+          const qs = (typeof currentQuestions !== "undefined" && Array.isArray(currentQuestions)) ? currentQuestions : [];
+          const ansMap = (typeof userAnswers !== "undefined" && userAnswers) ? userAnswers : {};
+          const letters = ["A", "B", "C", "D"];
+
+          if (!qs.length) {
+            if (typeof showToast === "function") showToast("目前沒有題目可匯出！");
+            return;
+          }
+
+          const W = 1240; // A4 @ 150 DPI
+          const H = 1754;
+          const M = 68;
+          const contentW = W - M * 2;
+          const FONT = '"PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif';
+
+          const now = new Date();
+          const pad = n => String(n).padStart(2, "0");
+          const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+          const fileDate = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+
+          let correctCount = 0;
+          let skippedCount = 0;
+          const items = qs.map((q, idx) => {
+            const opts = q.opts || q.options || [];
+            const rightIdx = (q.ans !== undefined) ? q.ans : q.answer;
+            const chosenIdx = ansMap[q.id];
+            const isSkipped = chosenIdx === undefined;
+            const isCorrect = !isSkipped && chosenIdx === rightIdx;
+            if (isCorrect) correctCount++;
+            if (isSkipped) skippedCount++;
+            const modName = q.category || (typeof MODULES !== "undefined" && MODULES[q.module] ? MODULES[q.module].name : "綜合");
+            return {
+              num: idx + 1,
+              id: q.id,
+              modName,
+              qText: q.q || q.question || "",
+              userAns: isSkipped ? "未作答" : `${letters[chosenIdx]}. ${opts[chosenIdx]}`,
+              rightAns: `${letters[rightIdx]}. ${opts[rightIdx]}`,
+              isCorrect,
+              isSkipped,
+              exp: q.exp || q.explanation || "",
+              tip: q.tip || ""
+            };
+          });
+
+          const total = qs.length;
+          const score = Math.round((correctCount / total) * 100);
+          const wrongCount = total - correctCount - skippedCount;
+
+          // Build pages
+          const pages = [];
+          function createPage() {
+            const canvas = document.createElement("canvas");
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, W, H);
+            return { canvas, ctx };
+          }
+
+          let page = createPage();
+          let ctx = page.ctx;
+          let y = M;
+
+          // Header banner
+          roundRect(ctx, M, y, contentW, 148, 22, ACCENT_HEX, null);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `bold 40px ${FONT}`;
+          ctx.textAlign = "left";
+          ctx.fillText(PDF_TITLE, M + 36, y + 66);
+          ctx.font = `600 24px ${FONT}`;
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.fillText(`測驗成績單  |  匯出時間：${dateStr}`, M + 36, y + 112);
+          y += 176;
+
+          // Score summary box
+          roundRect(ctx, M, y, contentW, 138, 18, "#f8fafc", "#cbd5e1");
+          // Score circle
+          ctx.beginPath();
+          ctx.arc(M + 88, y + 69, 48, 0, Math.PI * 2);
+          ctx.fillStyle = ACCENT_HEX;
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.font = `bold 38px ${FONT}`;
+          ctx.fillText(String(score), M + 88, y + 76);
+          ctx.font = `bold 18px ${FONT}`;
+          ctx.fillText("分", M + 88, y + 102);
+
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#0f172a";
+          ctx.font = `bold 30px ${FONT}`;
+          ctx.fillText(`答對 ${correctCount} / ${total} 題（答錯 ${wrongCount} 題、未作答 ${skippedCount} 題）`, M + 168, y + 58);
+
+          const submittedFlag = (typeof isSubmitted !== "undefined" && isSubmitted);
+          const badge = score === 100 ? "🏆 滿分大師！" : score >= 80 ? "🌟 表現非常優秀！" : score >= 60 ? "👍 順利過關，繼續加油！" : "🌱 再複習一次錯題會更強！";
+          ctx.fillStyle = "#475569";
+          ctx.font = `600 23px ${FONT}`;
+          ctx.fillText(submittedFlag ? badge : "（提示：本回合尚未按下交卷，以下為目前作答紀錄）", M + 168, y + 102);
+          y += 168;
+
+          // Section title
+          ctx.fillStyle = "#0f172a";
+          ctx.font = `bold 28px ${FONT}`;
+          ctx.fillText("📝 作答明細與解析", M, y + 26);
+          y += 46;
+
+          const maxY = H - 78;
+
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            ctx.font = `bold 23px ${FONT}`;
+            const qLines = wrapText(ctx, `第 ${it.num} 題 [${it.modName}]  ${it.qText}`, contentW - 44);
+            ctx.font = `600 20px ${FONT}`;
+            const uaLines = wrapText(ctx, `你的答案：${it.userAns}`, contentW - 44);
+            const raLines = wrapText(ctx, `正確答案：${it.rightAns}`, contentW - 44);
+            const exLines = wrapText(ctx, `解析：${it.exp}`, contentW - 44);
+            const tipLines = it.tip ? wrapText(ctx, `小提示：${it.tip}`, contentW - 44) : [];
+
+            const cardH = 30 + qLines.length * 32 + uaLines.length * 28 + raLines.length * 28 + exLines.length * 28 + tipLines.length * 28 + 26;
+
+            if (y + cardH > maxY && y > M + 120) {
+              pages.push(page);
+              page = createPage();
+              ctx = page.ctx;
+              y = M;
+              ctx.fillStyle = "#475569";
+              ctx.font = `bold 22px ${FONT}`;
+              ctx.textAlign = "left";
+              ctx.fillText(`${PDF_TITLE} — 成績單（續）`, M, y + 20);
+              y += 44;
+            }
+
+            const bg = it.isCorrect ? "#f0fdf4" : "#fef2f2";
+            const bd = it.isCorrect ? "#86efac" : "#fca5a5";
+            roundRect(ctx, M, y, contentW, cardH, 14, bg, bd);
+
+            let cy = y + 34;
+            ctx.textAlign = "left";
+            ctx.fillStyle = it.isCorrect ? "#15803d" : "#b91c1c";
+            ctx.font = `bold 23px ${FONT}`;
+            qLines.forEach(line => {
+              ctx.fillText(line, M + 22, cy);
+              cy += 32;
+            });
+
+            cy += 4;
+            ctx.fillStyle = "#1e293b";
+            ctx.font = `600 20px ${FONT}`;
+            uaLines.forEach(line => {
+              ctx.fillText(line, M + 22, cy);
+              cy += 28;
+            });
+
+            ctx.fillStyle = "#15803d";
+            raLines.forEach(line => {
+              ctx.fillText(line, M + 22, cy);
+              cy += 28;
+            });
+
+            ctx.fillStyle = "#334155";
+            exLines.forEach(line => {
+              ctx.fillText(line, M + 22, cy);
+              cy += 28;
+            });
+
+            if (tipLines.length) {
+              ctx.fillStyle = "#92400e";
+              tipLines.forEach(line => {
+                ctx.fillText(line, M + 22, cy);
+                cy += 28;
+              });
+            }
+
+            y += cardH + 18;
+          }
+
+          pages.push(page);
+
+          // Draw page numbers
+          const totalPages = pages.length;
+          pages.forEach((p, idx) => {
+            p.ctx.fillStyle = "#64748b";
+            p.ctx.font = `600 18px ${FONT}`;
+            p.ctx.textAlign = "center";
+            p.ctx.fillText(`第 ${idx + 1} / ${totalPages} 頁  •  離線單檔自動產生 PDF`, W / 2, H - 30);
+          });
+
+          const jpegList = pages.map(p => {
+            const dataUrl = p.canvas.toDataURL("image/jpeg", 0.90);
+            const b64 = dataUrl.split(",")[1];
+            return { bytes: b64ToUint8(b64), width: p.canvas.width, height: p.canvas.height };
+          });
+
+          const pdfBlob = buildPdfBlobFromJpegs(jpegList);
+          const url = URL.createObjectURL(pdfBlob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${PDF_PREFIX}_score_report_${fileDate}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          if (typeof showToast === "function") showToast("📄 已直接產生並下載 PDF 成績單！");
+        }
+
+        window.exportScoreReportPDF = exportScoreReportPDF;
+
+        // Bind PDF buttons
+        document.querySelectorAll(".js-download-pdf").forEach(btn => {
+          if (!btn.dataset.pdfBound) {
+            btn.dataset.pdfBound = "1";
+            btn.addEventListener("click", exportScoreReportPDF);
+          }
+        });
+      })();
+    </script>
+
+</body>
+</html>
