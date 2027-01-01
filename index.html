@@ -1244,7 +1244,7 @@
       <div class="hero-top">
         <div>
           <h1>兒童 AI 素養練習題庫</h1>
-          <p>共 100 題四大模組完整題庫！每次開啟或「重新整理網頁」都會自動抽出全新 10 題，陪你成為聰明、會查證的 AI 小偵探。2026.12 by wu.lc</p>
+          <p>共 100 題四大模組完整題庫！每次開啟或「重新整理網頁」都會自動抽出全新 <span id="subtitleCount">20</span> 題，陪你成為聰明、會查證的 AI 小偵探。2026.12 by wu.lc</p>
         </div>
         <div class="btn-group">
           <button type="button" class="btn-ghost" id="btnFontToggle" title="切換大字體模式">🔤 字體：標準</button>
@@ -1348,7 +1348,7 @@
             💾 儲存本回合學習紀錄 (JSON)
           </button>
           <button type="button" class="btn-pdf" id="btnDownloadPdf">📄 下載 PDF 成績單</button>
-          <button type="button" class="btn-pdf js-download-pdf" id="btnPdfResult">📄 下載 PDF 成績單</button>
+          
           <button type="button" class="btn-primary" id="btnRetryNext">
             🚀 再挑戰一次
           </button>
@@ -1869,7 +1869,7 @@
         seenQuestionCount: seenIds.length,
         seenQuestionIds: seenIds,
         currentRoundSubmitted: isSubmitted,
-        currentRoundScore: Math.round((correctCount / QUESTIONS_PER_ROUND) * 100),
+        currentRoundScore: Math.round((correctCount / (currentQuestions.length || 1)) * 100),
         currentRoundSummary: {
           total: currentQuestions.length,
           correct: correctCount,
@@ -2162,7 +2162,7 @@
       let correctCount = 0;
       currentQuestions.forEach(q => { if (userAnswers[q.id] === q.answer) correctCount++; });
 
-      const score = Math.round((correctCount / QUESTIONS_PER_ROUND) * 100);
+      const score = Math.round((correctCount / (currentQuestions.length || 1)) * 100);
       const wrongCount = QUESTIONS_PER_ROUND - correctCount;
 
       elFinalScoreNum.textContent = score;
@@ -2186,7 +2186,7 @@
       } else {
         elResultBadge.textContent = "🌱 AI 好奇探險家";
         elResultHeadline.textContent = "很好的開始，別氣餒！";
-        elResultComment.textContent = "AI 素養本來就是越練越厲害的！先看完每題的學習小提示，再按「再挑戰 10 題」試試看！";
+        elResultComment.textContent = "AI 素養本來就是越練越厲害的！先看完每題的學習小提示，再按「再挑戰 ${QUESTIONS_PER_ROUND} 題」試試看！";
       }
 
       elResultBanner.classList.add("show");
@@ -2805,7 +2805,12 @@
           const url = URL.createObjectURL(pdfBlob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = `${PDF_PREFIX}_score_report_${fileDate}.pdf`;
+          const yyyymmdd = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+          const rawGrade = (document.getElementById("studentGrade")?.value || "未填寫年級班級").trim() || "未填寫年級班級";
+          const rawName = (document.getElementById("studentName")?.value || "未填寫姓名").trim() || "未填寫姓名";
+          const safeGrade = rawGrade.replace(/[\\\/:*?"<>|\s]+/g, "_");
+          const safeName = rawName.replace(/[\\\/:*?"<>|\s]+/g, "_");
+          a.download = `${yyyymmdd}_${safeGrade}_${safeName}.pdf`;
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -2827,7 +2832,7 @@
 
 <script>
   (function () {
-    const VIEW_COUNT_KEY = "kids_social_view_count_v1";
+    const VIEW_COUNT_KEY = "kids_ai_view_count_v1";
     const el = document.getElementById("viewCountText");
     let count = 0;
     try {
