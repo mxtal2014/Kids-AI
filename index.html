@@ -1233,6 +1233,37 @@
       }
     }
 
+
+    .q-anim-box {
+      margin: 12px 0 16px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 100%);
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 8px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .q-anim-canvas {
+      width: 100%;
+      max-width: 720px;
+      height: 112px;
+      border-radius: 12px;
+      display: block;
+    }
+    .q-anim-caption {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #0369a1;
+      margin-top: 4px;
+      text-align: center;
+    }
+    @media print {
+      .q-anim-box {
+        display: none !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1304,7 +1335,8 @@
         <span class="stat-pill">📚 題庫進度：<strong id="seenCountText">0</strong> / 100 題</span>
         <span class="stat-pill">🎯 本回合：第 <strong id="roundRangeText">1～20</strong> 題</span>
         <span class="stat-pill" id="roundResetBadge" style="display:none; background:#fef3c7; border-color:#fcd34d; color:#92400e;">✨ 已完成一輪，已重置題池！</span>
-		<span class="stat-pill">👁️ 瀏覽次數：<strong id="viewCountText">0</strong> 次</span>
+		<span class="stat-pill">👥 訪客人數：<strong id="visitorCountText">0</strong> 人</span>
+        <span class="stat-pill">👁️ 瀏覽人次：<strong id="viewCountText">0</strong> 次</span>
       </div>
       <div class="btn-group">
         <button type="button" class="btn-save" id="btnSaveBar">💾 儲存學習紀錄 (JSON)</button>
@@ -1586,105 +1618,222 @@
       if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke(); }
     }
 
+    function drawCloud(ctx, x, y, s) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.arc(18, -8, 22, 0, Math.PI * 2);
+      ctx.arc(38, 0, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSparkle(ctx, x, y, r, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, r);
+      ctx.quadraticCurveTo(0, 0, -r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -r);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCuteRobot(ctx, x, y, bounce, happy) {
+      ctx.save();
+      ctx.translate(x, y + bounce);
+      // 天線
+      ctx.strokeStyle = "#7c3aed";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, -34);
+      ctx.lineTo(0, -48);
+      ctx.stroke();
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(0, -50, 6, 0, Math.PI * 2);
+      ctx.fill();
+      // 身體/頭
+      drawRoundRect(ctx, -38, -34, 76, 62, 22, "#c4b5fd", "#7c3aed");
+      // 螢幕臉
+      drawRoundRect(ctx, -28, -22, 56, 36, 12, "#ffffff", "#a78bfa");
+      // 腮紅
+      ctx.fillStyle = "#fda4af";
+      ctx.beginPath(); ctx.arc(-18, 2, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(18, 2, 5, 0, Math.PI * 2); ctx.fill();
+      // 眼睛
+      ctx.fillStyle = "#1e1b4b";
+      if (happy) {
+        ctx.beginPath(); ctx.arc(-11, -6, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(11, -6, 4.5, 0, Math.PI * 2); ctx.fill();
+        // 微笑
+        ctx.strokeStyle = "#1e1b4b";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, -2, 7, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(-11, -6, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(11, -6, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#1e1b4b";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-6, 4); ctx.lineTo(6, 4); ctx.stroke();
+      }
+      // 小手
+      ctx.fillStyle = "#a78bfa";
+      ctx.beginPath(); ctx.arc(-44, 0, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(44, 0, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function renderAnimFrame() {
       const w = animCanvas.width;
       const h = animCanvas.height;
       animCtx.clearRect(0, 0, w, h);
 
-      // 背景柔和格線
-      animCtx.fillStyle = "#f0f7ff";
-      animCtx.fillRect(0, 0, w, h);
-      animCtx.strokeStyle = "#dbeafe";
-      animCtx.lineWidth = 1;
-      for (let x = 0; x < w; x += 40) {
-        animCtx.beginPath(); animCtx.moveTo(x, 0); animCtx.lineTo(x, h); animCtx.stroke();
+      // 可愛粉彩天空 + 草地背景
+      const skyGrad = animCtx.createLinearGradient(0, 0, 0, h);
+      if (animScene === 0) {
+        skyGrad.addColorStop(0, "#e0f2fe");
+        skyGrad.addColorStop(1, "#fef9c3");
+      } else if (animScene === 1) {
+        skyGrad.addColorStop(0, "#ffedd5");
+        skyGrad.addColorStop(1, "#fef3c7");
+      } else {
+        skyGrad.addColorStop(0, "#dcfce7");
+        skyGrad.addColorStop(1, "#e0f2fe");
       }
+      animCtx.fillStyle = skyGrad;
+      animCtx.fillRect(0, 0, w, h);
 
-      const t = (animTick % 240) / 240;
+      // 軟萌雲朵
+      const cloudOffset = (animTick * 0.3) % (w + 160);
+      drawCloud(animCtx, cloudOffset - 60, 34, 0.85);
+      drawCloud(animCtx, ((cloudOffset + 420) % (w + 160)) - 60, 42, 0.7);
+      drawCloud(animCtx, ((cloudOffset + 760) % (w + 160)) - 60, 28, 0.65);
+
+      // 圓潤草地
+      animCtx.fillStyle = "#bbf7d0";
+      animCtx.beginPath();
+      animCtx.ellipse(w / 2, h + 18, w * 0.62, 52, 0, 0, Math.PI * 2);
+      animCtx.fill();
+
+      // 閃亮小星星
+      const spScale = 0.75 + Math.sin(animTick * 0.12) * 0.3;
+      drawSparkle(animCtx, 80, 36, 9 * spScale, "#fbbf24");
+      drawSparkle(animCtx, w - 85, 40, 10 * spScale, "#f472b6");
+      drawSparkle(animCtx, 310, 30, 7 * spScale, "#60a5fa");
+      drawSparkle(animCtx, 595, 34, 8 * spScale, "#34d399");
+
+      const bounce = Math.sin(animTick * 0.09) * 6;
+      const bounceSlow = Math.sin(animTick * 0.06) * 4;
 
       if (animScene === 0) {
-        // 場景 1：提問 -> AI 機器人 -> 查證放大鏡
-        drawRoundRect(animCtx, 50, 55, 190, 80, 16, "#dbeafe", "#2563eb");
-        animCtx.fillStyle = "#1e3a8a";
-        animCtx.font = "bold 20px sans-serif";
+        // 場景 1：小朋友發問 -> 可愛機器人接龍 -> 課本查核小隊長
+        drawRoundRect(animCtx, 52, 52 + bounceSlow, 185, 86, 26, "#fff7ed", "#fb923c");
+        animCtx.fillStyle = "#9a3412";
+        animCtx.font = "bold 20px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
         animCtx.textAlign = "center";
-        animCtx.fillText("👧 明確提問", 145, 92);
-        animCtx.font = "15px sans-serif";
-        animCtx.fillText("角色・任務・限制", 145, 118);
+        animCtx.fillText("👧 清楚提問", 144, 88 + bounceSlow);
+        animCtx.font = "600 15px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+        animCtx.fillText("角色・任務・條件", 144, 116 + bounceSlow);
 
-        const bounce = Math.sin(animTick * 0.08) * 6;
-        drawRoundRect(animCtx, 355, 45 + bounce, 190, 100, 20, "#ede9fe", "#7c3aed");
-        animCtx.fillStyle = "#4c1d95";
-        animCtx.font = "bold 22px sans-serif";
-        animCtx.fillText("🤖 AI 機率接龍", 450, 90 + bounce);
-        animCtx.font = "15px sans-serif";
-        animCtx.fillText("預測下一個詞彙", 450, 118 + bounce);
+        // 中間可愛機器人
+        drawCuteRobot(ctx = animCtx, 450, 96, bounce, true);
+        animCtx.fillStyle = "#5b21b6";
+        animCtx.font = "bold 16px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+        animCtx.fillText("🤖 AI 機率接龍", 450, 160);
 
-        drawRoundRect(animCtx, 660, 55, 190, 80, 16, "#dcfce7", "#16a34a");
-        animCtx.fillStyle = "#14532d";
-        animCtx.font = "bold 20px sans-serif";
-        animCtx.fillText("🔍 課本查核", 755, 92);
-        animCtx.font = "15px sans-serif";
-        animCtx.fillText("你才是最終隊長", 755, 118);
+        drawRoundRect(animCtx, 663, 52 - bounceSlow, 185, 86, 26, "#ecfdf5", "#10b981");
+        animCtx.fillStyle = "#065f46";
+        animCtx.font = "bold 20px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+        animCtx.fillText("🔍 課本查核", 755, 88 - bounceSlow);
+        animCtx.font = "600 15px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+        animCtx.fillText("你才是小隊長！", 755, 116 - bounceSlow);
 
-        // 飛行光點
-        const px1 = 240 + ((animTick * 3) % 115);
-        animCtx.fillStyle = "#2563eb";
-        animCtx.beginPath(); animCtx.arc(px1, 95, 7, 0, Math.PI * 2); animCtx.fill();
-        const px2 = 545 + ((animTick * 3) % 115);
-        animCtx.fillStyle = "#16a34a";
-        animCtx.beginPath(); animCtx.arc(px2, 95, 7, 0, Math.PI * 2); animCtx.fill();
+        // 可愛愛心/星星飛行路徑
+        const px1 = 250 + ((animTick * 2.5) % 140);
+        const py1 = 94 + Math.sin(animTick * 0.15) * 8;
+        drawSparkle(animCtx, px1, py1, 10, "#fb923c");
+        const px2 = 510 + ((animTick * 2.5) % 140);
+        const py2 = 94 + Math.cos(animTick * 0.15) * 8;
+        drawSparkle(animCtx, px2, py2, 10, "#10b981");
       } else if (animScene === 1) {
-        // 場景 2：抓出 AI 幻覺
-        drawRoundRect(animCtx, 110, 48, 300, 94, 16, "#fee2e2", "#dc2626");
-        animCtx.fillStyle = "#991b1b";
+        // 場景 2：抓出幻覺偵探戰
+        drawRoundRect(animCtx, 88, 48 + bounceSlow, 290, 92, 26, "#ffe4e6", "#f43f5e");
+        animCtx.fillStyle = "#9f1239";
         animCtx.textAlign = "center";
-        animCtx.font = "bold 20px sans-serif";
-        animCtx.fillText("⚠️ AI 自信說：", 260, 84);
-        animCtx.font = "17px sans-serif";
-        animCtx.fillText("「1 平方公里 = 10 公頃！」", 260, 114);
+        animCtx.font = "bold 20px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+        animCtx.fillText("🤖 AI 迷糊說：", 233, 84 + bounceSlow);
+        animCtx.font = "600 17px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+        animCtx.fillText("「1 平方公里 = 10 公頃！」", 233, 114 + bounceSlow);
 
-        const scanX = 200 + Math.sin(animTick * 0.05) * 65;
+        // 晃動的可愛放大鏡
+        const scanX = 233 + Math.sin(animTick * 0.06) * 58;
+        animCtx.save();
+        animCtx.translate(scanX, 112);
         animCtx.strokeStyle = "#f59e0b";
-        animCtx.lineWidth = 5;
+        animCtx.lineWidth = 6;
+        animCtx.fillStyle = "rgba(254, 243, 199, 0.45)";
         animCtx.beginPath();
-        animCtx.arc(scanX, 108, 22, 0, Math.PI * 2);
+        animCtx.arc(0, 0, 24, 0, Math.PI * 2);
+        animCtx.fill();
         animCtx.stroke();
+        animCtx.strokeStyle = "#b45309";
+        animCtx.lineWidth = 7;
+        animCtx.beginPath();
+        animCtx.moveTo(16, 16);
+        animCtx.lineTo(30, 30);
+        animCtx.stroke();
+        animCtx.restore();
 
-        drawRoundRect(animCtx, 490, 48, 300, 94, 16, "#dcfce7", "#16a34a");
-        animCtx.fillStyle = "#14532d";
-        animCtx.font = "bold 20px sans-serif";
-        animCtx.fillText("✅ 自己驗算抓錯：", 640, 84);
-        animCtx.font = "17px sans-serif";
-        animCtx.fillText("「錯！正確是 100 公頃！」", 640, 114);
-
+        // 箭頭
         animCtx.fillStyle = "#f59e0b";
-        animCtx.font = "bold 26px sans-serif";
-        animCtx.fillText("➜", 450, 104);
+        animCtx.font = "bold 32px sans-serif";
+        animCtx.fillText("➜", 450, 106);
+
+        drawRoundRect(animCtx, 522, 48 - bounceSlow, 290, 92, 26, "#dcfce7", "#22c55e");
+        animCtx.fillStyle = "#166534";
+        animCtx.font = "bold 20px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+        animCtx.fillText("🕵️ 小偵探抓錯：", 667, 84 - bounceSlow);
+        animCtx.font = "600 17px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+        animCtx.fillText("「錯囉！正確是 100 公頃！」", 667, 114 - bounceSlow);
       } else {
-        // 場景 3：去識別化防護罩
-        drawRoundRect(animCtx, 80, 45, 290, 100, 16, "#fef3c7", "#f59e0b");
+        // 場景 3：個資去識別化防護罩
+        drawRoundRect(animCtx, 78, 48 + bounceSlow, 285, 94, 26, "#fef3c7", "#f59e0b");
         animCtx.fillStyle = "#92400e";
         animCtx.textAlign = "center";
-        animCtx.font = "bold 19px sans-serif";
-        animCtx.fillText("貼上前原始資料", 225, 78);
-        animCtx.font = "16px sans-serif";
-        animCtx.fillText("王小明 / 0912-XXX-XXX", 225, 112);
+        animCtx.font = "bold 19px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+        animCtx.fillText("🙈 貼上前原始資料", 220, 82 + bounceSlow);
+        animCtx.font = "600 16px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+        animCtx.fillText("王小明 / 0912-XXX-XXX", 220, 114 + bounceSlow);
 
-        const shieldPulse = 1 + Math.sin(animTick * 0.1) * 0.08;
+        // 彈跳盾牌
+        const shieldPulse = 1 + Math.sin(animTick * 0.1) * 0.1;
         animCtx.save();
         animCtx.translate(450, 95);
         animCtx.scale(shieldPulse, shieldPulse);
-        animCtx.font = "46px sans-serif";
-        animCtx.fillText("🛡️", 0, 16);
+        animCtx.fillStyle = "#dbeafe";
+        animCtx.strokeStyle = "#3b82f6";
+        animCtx.lineWidth = 4;
+        animCtx.beginPath();
+        animCtx.arc(0, 0, 34, 0, Math.PI * 2);
+        animCtx.fill();
+        animCtx.stroke();
+        animCtx.font = "36px sans-serif";
+        animCtx.fillText("🛡️", 0, 12);
         animCtx.restore();
 
-        drawRoundRect(animCtx, 530, 45, 290, 100, 16, "#dcfce7", "#059669");
+        drawRoundRect(animCtx, 537, 48 - bounceSlow, 285, 94, 26, "#dcfce7", "#10b981");
         animCtx.fillStyle = "#065f46";
-        animCtx.font = "bold 19px sans-serif";
-        animCtx.fillText("去識別化後安心貼", 675, 78);
-        animCtx.font = "16px sans-serif";
-        animCtx.fillText("組員 A / 電話已隱藏", 675, 112);
+        animCtx.font = "bold 19px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+        animCtx.fillText("✨ 去識別化安心貼", 680, 82 - bounceSlow);
+        animCtx.font = "600 16px 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+        animCtx.fillText("組員 A / 電話已隱藏", 680, 114 - bounceSlow);
       }
 
       if (animPlaying) {
@@ -1695,6 +1844,7 @@
         }
       }
       requestAnimationFrame(renderAnimFrame);
+      requestAnimationFrame(renderAllMiniAnims);
     }
 
     document.getElementById("btnAnimPrev").addEventListener("click", () => {
@@ -2064,8 +2214,23 @@
           optGrid.appendChild(btn);
         });
 
+        const qAnimBox = document.createElement("div");
+        qAnimBox.className = "q-anim-box";
+        const qCanvas = document.createElement("canvas");
+        qCanvas.className = "q-anim-canvas";
+        qCanvas.width = 720;
+        qCanvas.height = 112;
+        qCanvas.dataset.qid = q.id;
+        qCanvas.dataset.cat = q.catClass;
+        const qCap = document.createElement("div");
+        qCap.className = "q-anim-caption";
+        qCap.textContent = getMiniAnimCaption(q);
+        qAnimBox.appendChild(qCanvas);
+        qAnimBox.appendChild(qCap);
+
         card.appendChild(meta);
         card.appendChild(qText);
+        card.appendChild(qAnimBox);
         card.appendChild(optGrid);
 
         if (isSubmitted) {
@@ -2231,6 +2396,166 @@
     const btnSaveBarEl = document.getElementById("btnSaveBar") || document.getElementById("btnSaveJsonTop"); if (btnSaveBarEl) btnSaveBarEl.addEventListener("click", exportLearningRecordJSON);
     document.getElementById("btnSaveJsonResult").addEventListener("click", exportLearningRecordJSON);
     elFilterWrongToggle.addEventListener("change", () => renderQuiz());
+
+
+    function getMiniAnimCaption(q) {
+      if (q.catClass === "cat-1") return "🔍 小偵探觀察：看看這題的 AI 是怎麼思考或出現幻覺的？";
+      if (q.catClass === "cat-2") return "💬 魔法提示詞：把需求說清楚，小機器人就更懂你！";
+      if (q.catClass === "cat-3") return "🛡️ 安全防護罩：保護個資、尊重他人，當個聰明小公民！";
+      return "🚀 創意小隊：你的想法＋AI 小幫手＝超棒的作品！";
+    }
+
+    let miniTick = 0;
+    function drawMiniClouds(ctx, w, offset) {
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for (let i = 0; i < 3; i++) {
+        const cx = ((offset + i * 280) % (w + 100)) - 50;
+        const cy = 22 + (i % 2) * 14;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+        ctx.arc(cx + 12, cy - 5, 14, 0, Math.PI * 2);
+        ctx.arc(cx + 25, cy, 11, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawMiniRobot(ctx, x, y, color, bounce, wink) {
+      ctx.save();
+      ctx.translate(x, y + bounce);
+      // antenna
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, -30); ctx.stroke();
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath(); ctx.arc(0, -32, 4, 0, Math.PI * 2); ctx.fill();
+      // body
+      drawRoundRect(ctx, -24, -20, 48, 38, 13, color, "#ffffff");
+      // face screen
+      drawRoundRect(ctx, -18, -13, 36, 22, 7, "#ffffff", null);
+      // cheeks
+      ctx.fillStyle = "#fda4af";
+      ctx.beginPath(); ctx.arc(-11, 2, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(11, 2, 3.2, 0, Math.PI * 2); ctx.fill();
+      // eyes
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath(); ctx.arc(-7, -3, 2.8, 0, Math.PI * 2); ctx.fill();
+      if (wink) {
+        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(4, -3); ctx.lineTo(10, -3); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(7, -3, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderAllMiniAnims() {
+      const canvases = document.querySelectorAll(".q-anim-canvas");
+      canvases.forEach((canvas) => {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        const qid = parseInt(canvas.dataset.qid, 10) || 1;
+        const cat = canvas.dataset.cat || "cat-1";
+        const t = miniTick + qid * 17;
+        const bounce = Math.sin(t * 0.08) * 4;
+        const slow = Math.sin(t * 0.05) * 3;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // pastel sky per category
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        if (cat === "cat-1") {
+          grad.addColorStop(0, "#e0f2fe"); grad.addColorStop(1, "#fef9c3");
+        } else if (cat === "cat-2") {
+          grad.addColorStop(0, "#f3e8ff"); grad.addColorStop(1, "#ffe4e6");
+        } else if (cat === "cat-3") {
+          grad.addColorStop(0, "#dcfce7"); grad.addColorStop(1, "#e0f2fe");
+        } else {
+          grad.addColorStop(0, "#ffedd5"); grad.addColorStop(1, "#fef9c3");
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // soft grass
+        ctx.fillStyle = cat === "cat-2" ? "#f5d0fe" : "#bbf7d0";
+        ctx.beginPath();
+        ctx.ellipse(w / 2, h + 16, w * 0.58, 30, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawMiniClouds(ctx, w, t * 0.25);
+
+        // sparkles
+        const sp = 0.7 + Math.sin(t * 0.12) * 0.35;
+        drawSparkle(ctx, 56, 26, 6 * sp, "#fbbf24");
+        drawSparkle(ctx, w - 58, 28, 7 * sp, "#f472b6");
+
+        ctx.textAlign = "center";
+        if (cat === "cat-1") {
+          // AI 原理與幻覺查核
+          const mode = qid % 3;
+          drawMiniRobot(ctx, 180, 62, "#60a5fa", bounce, mode === 1);
+          // flying thought bubbles
+          const px = 230 + ((t * 2) % 240);
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath(); ctx.arc(px, 54 + Math.sin(t * 0.14) * 8, 6, 0, Math.PI * 2); ctx.fill();
+          // target book/lens
+          drawRoundRect(ctx, 480, 28 + slow, 130, 56, 16, "#ffffff", "#0ea5e9");
+          ctx.fillStyle = "#0369a1";
+          ctx.font = "bold 18px 'PingFang TC','Microsoft JhengHei',sans-serif";
+          ctx.fillText(mode === 0 ? "📚 課本查核" : (mode === 1 ? "🔍 抓出幻覺" : "🧮 驗算檢查"), 545, 62 + slow);
+        } else if (cat === "cat-2") {
+          // 提示詞設計與控管
+          const mode = qid % 3;
+          drawRoundRect(ctx, 100, 28 + slow, 165, 54, 18, "#ffffff", "#a855f7");
+          ctx.fillStyle = "#6b21a8";
+          ctx.font = "bold 17px 'PingFang TC','Microsoft JhengHei',sans-serif";
+          ctx.fillText(mode === 0 ? "💬 角色＋任務" : (mode === 1 ? "💡 給我小提示" : "📋 條列/表格"), 182, 61 + slow);
+
+          // magic wand sparkle arrow
+          const ax = 290 + ((t * 2.2) % 130);
+          drawSparkle(ctx, ax, 55, 9, "#f59e0b");
+
+          drawMiniRobot(ctx, 510, 62, "#a78bfa", bounce, false);
+          ctx.fillStyle = "#6b21a8";
+          ctx.font = "bold 14px 'PingFang TC','Microsoft JhengHei',sans-serif";
+          ctx.fillText("收到！馬上幫你 ✨", 510, 102);
+        } else if (cat === "cat-3") {
+          // 隱私保護、安全與倫理
+          const mode = qid % 3;
+          drawRoundRect(ctx, 95, 28 + slow, 155, 54, 18, "#fef3c7", "#f59e0b");
+          ctx.fillStyle = "#92400e";
+          ctx.font = "bold 16px 'PingFang TC','Microsoft JhengHei',sans-serif";
+          ctx.fillText(mode === 0 ? "🙈 隱藏個資" : (mode === 1 ? "📸 保護照片" : "🚨 停下來問大人"), 172, 61 + slow);
+
+          // bouncing shield
+          const sh = 1 + Math.sin(t * 0.1) * 0.12;
+          ctx.save();
+          ctx.translate(360, 56);
+          ctx.scale(sh, sh);
+          ctx.font = "34px sans-serif";
+          ctx.fillText("🛡️", 0, 12);
+          ctx.restore();
+
+          drawMiniRobot(ctx, 535, 62, "#34d399", bounce, true);
+        } else {
+          // 跨科應用與批判思考
+          const mode = qid % 3;
+          drawMiniRobot(ctx, 175, 62, "#fb923c", bounce, false);
+          // flying star / lightbulb
+          const sx = 230 + ((t * 2.1) % 210);
+          const sy = 50 + Math.cos(t * 0.13) * 10;
+          drawSparkle(ctx, sx, sy, 9, "#fbbf24");
+
+          drawRoundRect(ctx, 470, 26 - slow, 150, 58, 18, "#ffffff", "#f97316");
+          ctx.fillStyle = "#9a3412";
+          ctx.font = "bold 17px 'PingFang TC','Microsoft JhengHei',sans-serif";
+          ctx.fillText(mode === 0 ? "🎨 人機共創" : (mode === 1 ? "🧠 批判思考" : "🌟 舉一反三"), 545, 61 - slow);
+        }
+      });
+
+      miniTick++;
+      requestAnimationFrame(renderAllMiniAnims);
+    }
 
     function initQuizApp() {
       drawNewRound();
@@ -2833,16 +3158,32 @@
 <script>
   (function () {
     const VIEW_COUNT_KEY = "kids_ai_view_count_v1";
-    const el = document.getElementById("viewCountText");
-    let count = 0;
+    const VISITOR_COUNT_KEY = "kids_ai_visitor_count_v1";
+    const VISITOR_SESSION_KEY = "kids_ai_visitor_counted_v1";
+    const viewEl = document.getElementById("viewCountText");
+    const visitorEl = document.getElementById("visitorCountText");
+    let viewCount = 0;
+    let visitorCount = 0;
     try {
-      count = parseInt(localStorage.getItem(VIEW_COUNT_KEY) || "0", 10) || 0;
-      count += 1;
-      localStorage.setItem(VIEW_COUNT_KEY, String(count));
+      viewCount = parseInt(localStorage.getItem(VIEW_COUNT_KEY) || "0", 10) || 0;
+      viewCount += 1;
+      localStorage.setItem(VIEW_COUNT_KEY, String(viewCount));
+
+      visitorCount = parseInt(localStorage.getItem(VISITOR_COUNT_KEY) || "0", 10) || 0;
+      if (!sessionStorage.getItem(VISITOR_SESSION_KEY)) {
+        visitorCount += 1;
+        localStorage.setItem(VISITOR_COUNT_KEY, String(visitorCount));
+        sessionStorage.setItem(VISITOR_SESSION_KEY, "1");
+      } else if (visitorCount === 0) {
+        visitorCount = 1;
+        localStorage.setItem(VISITOR_COUNT_KEY, "1");
+      }
     } catch (e) {
-      count = 1;
+      viewCount = 1;
+      visitorCount = 1;
     }
-    if (el) el.textContent = String(count);
+    if (viewEl) viewEl.textContent = String(viewCount);
+    if (visitorEl) visitorEl.textContent = String(visitorCount);
   })();
 </script>
 
